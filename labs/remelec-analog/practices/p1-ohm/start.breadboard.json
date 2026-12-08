@@ -1,0 +1,57 @@
+{
+  "schema": "remelec.breadboard/1",
+  "board": "remelec-bb30",
+  "label": "R = 1 kΩ con fuente, amperímetro y voltímetro",
+  "parts": [
+    {
+      "ref": "R1",
+      "component": "R_1k",
+      "legs": {
+        "1": "a10",
+        "2": "a14"
+      },
+      "rotation": 0
+    }
+  ],
+  "wires": [
+    {
+      "from": "H.PSU",
+      "to": "e3",
+      "color": "red"
+    },
+    {
+      "from": "H.A+",
+      "to": "d3",
+      "color": "orange"
+    },
+    {
+      "from": "H.A-",
+      "to": "e10",
+      "color": "orange"
+    },
+    {
+      "from": "H.CH1",
+      "to": "d10",
+      "color": "blue"
+    },
+    {
+      "from": "e14",
+      "to": "H.GND1",
+      "color": "black"
+    }
+  ],
+  "sources": {
+    "psu": {
+      "enabled": true,
+      "voltage": 5.0,
+      "current_limit_ma": 20
+    },
+    "afg": {
+      "enabled": false
+    }
+  },
+  "ranges": {
+    "ch1": "high",
+    "ch2": "high"
+  }
+}

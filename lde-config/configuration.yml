@@ -1,0 +1,7 @@
+SECRET_KEY: 8ZmUX6Dtrmeoy2XzFYjvzeudkW8J_McUkVKP901O_tI
+INSTITUTION_NAME: REMELEC
+INSTITUTION_DESCRIPTION: Remote Electronics Labs
+INSTITUTION_LOGO: /lde/static/remelec/logo/remelec-logo.png
+INSTITUTION_URL: https://github.com/telmomm/REMELEC
+DEFAULT_LAB_VISIBILITY: private
+THEME: remelec

@@ -1,0 +1,5 @@
+# Station entry (T4.3). certificate_sha256 and camera_url are added when the station is provisioned.
+station_id: station-001
+in_service: true
+security: psk          # transport to the broker (T4.2 Security): psk | cert | plain (development broker only)
+note: Development station (NUCLEO or first ACQ)

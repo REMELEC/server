@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REMELEC · Personal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lab.css') }}">
+</head>
+<body class="staff">
+  <header class="topbar"><img src="{{ url_for('static', filename='remelec-logo.png') }}" alt="REMELEC" class="logo"><span class="title">Estaciones y sesiones</span></header>
+  <main class="staff-main">
+    <h2>Estaciones</h2>
+    {% if not hardware %}<p class="muted">Perfil de hardware desactivado: solo prácticas de simulador.</p>{% endif %}
+    {% if adapter_error %}<p class="error">Adaptador: {{ adapter_error }}</p>{% endif %}
+    <table>
+      <tr><th>Estación</th><th>Estado</th><th>En servicio</th><th>Firmware</th><th>Seguridad</th><th>Último estado</th><th>Sesión</th><th>Autotest</th><th>Cuarentena</th></tr>
+      {% for s in stations %}
+      <tr>
+        <td>{{ s.station_id }}</td><td>{{ s.state or "sin estado" }}</td><td>{{ "sí" if s.get("in_service", True) else "no" }}</td>
+        <td>{{ ((s.get("status") or {}).get("firmware") or {}).get("version", "") }}</td>
+        <td>{% set fw = (s.get("status") or {}).get("firmware") or {} %}{{ fw.get("security", s.get("security", "")) }}{% if fw.get("key_source") %}, {{ "elemento seguro" if fw.get("key_source") == "secure_element" else "clave en flash" }}{% endif %}
+          {% for w in s.get("warnings", []) %}<br><span class="error">⚠ {{ w }}</span>{% endfor %}
+          {% set cn = s.get("connections") or {} %}{% if cn %}<br><span class="muted">conexiones {{ cn.get("connected", 0) }}, cierres {{ cn.get("disconnected", 0) }}</span>{% endif %}</td>
+        <td>{% if s.get("status_age_s") is not none %}{{ s.get("status_age_s")|round|int }} s{% endif %}</td>
+        <td>{% if s.get("lease") %}{{ s.lease.session_id[:10] }}… (token {{ s.lease.fencing_token }}){% endif %}</td>
+        <td>{% set t = s.get("selftest") %}
+          {% if t %}
+            {% if t.state == "running" %}en curso ({{ t.operator }}, {{ t.started_at[:16] }})
+            {% else %}
+              <span class="{{ 'ok' if t.state == 'passed' else 'error' }}">{{ "correcto" if t.state == "passed" else "con fallos" }}</span>
+              ({{ t.operator }}, {{ (t.finished_at or "")[:16] }}){% if not t.released %}, <span class="error">no liberada</span>{% endif %}
+              {% set paths = (t.get("selftest.paths") or {}).get("result") or {} %}
+              {% if paths %}<br>{{ paths.paths }} caminos, {{ paths.failed }} fallidos{% for f in paths.failures %}<br><code>{{ f.path }}</code> {{ "sin lectura" if f.voltage is none else "%.3f V"|format(f.voltage) }}{% endfor %}{% endif %}
+              {% for op in ("selftest.chain", "selftest.paths") %}{% set r = t.get(op) or {} %}{% if r.error %}<br><span class="error">{{ op }}: {{ r.error.message or r.error.code }}</span>{% endif %}{% endfor %}
+            {% endif %}
+          {% endif %}
+          {% if not s.get("lease") and s.state in ("ready", "fault") %}
+            <form method="post" action="{{ url_for('views.staff_selftest', station_id=s.station_id) }}"><button>Autotest</button></form>
+          {% endif %}
+        </td>
+        <td>
+          {% if s.quarantine %}
+            {{ s.quarantine.reason }} ({{ s.quarantine.created_at }})
+            <form method="post" action="{{ url_for('views.staff_clear_quarantine', station_id=s.station_id) }}">
+              <input name="note" placeholder="Qué se ha comprobado" required minlength="5">
+              <button>Liberar</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% if broker %}
+    <h2>Broker</h2>
+    <p>Conexiones rechazadas desde el arranque del adaptador: <strong>{{ broker.refused or 0 }}</strong></p>
+    <table><tr><th>Hora</th><th>Qué</th><th>Detalle</th></tr>
+      {% for e in (broker.log or [])[:20] %}<tr><td>{{ e.at|int|datetime }}</td><td>{{ {"connected": "conexión", "disconnected": "cierre", "refused": "rechazo"}[e.kind] }}</td>
+        <td>{{ e.station_id or e.client_id or "" }} {{ e.address or "" }} {{ e.text or "" }}</td></tr>{% endfor %}
+    </table>
+    {% endif %}
+    <h2>Inventarios</h2>
+    {% for sid, inv in inventories.items() %}
+      <h3>{{ sid }} · versión {{ inv.version }} · bus de masa: {{ inv.ground_bus if inv.ground_bus else "ninguno (WP2 W1)" }}</h3>
+      <ul>{% for pos, p in inv.positions.items() %}
+        <li>Posición {{ pos }} ({{ p.variant }}):
+          {% if p.variant == "A" %}{{ p.op_amp }}{% elif p.variant == "P" %}{% for e in p.elements %}{{ e.component }} {{ e.pins }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}vacía{% endif %}</li>
+      {% endfor %}</ul>
+    {% endfor %}
+    <h2>Prácticas</h2>
+    <ul>{% for pid, p in practices.items() %}<li>{{ p.data.title.es }} — laboratorio LDE <code>{{ p.data.lde_laboratory }}</code>, modo {{ p.mode }}</li>{% endfor %}</ul>
+    <h2>Sesiones recientes</h2>
+    <table><tr><th>Sesión</th><th>Práctica</th><th>Modo</th><th>Estación</th><th>Inicio</th><th>Fin</th><th>Cómo</th></tr>
+      {% for s in sessions %}<tr><td>{{ s._id[:10] }}…</td><td>{{ s.practice }}</td><td>{{ s.mode }}</td><td>{{ s.station or "" }}</td><td>{{ s.start }}</td><td>{{ s.end or "" }}</td><td>{{ s.ended_by or "" }}</td></tr>{% endfor %}
+    </table>
+    <h2>Rechazos del validador (30 días)</h2>
+    <ul>{% for r in refusals %}<li><code>{{ r._id }}</code>: {{ r.n }}</li>{% endfor %}</ul>
+  </main>
+</body>
+</html>

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/command-result.schema.json",
+  "title": "Command result: station -> server, topic remelec/v1/stations/{station_id}/results",
+  "description": "QoS 1, never retained. One result for every command received, including rejected ones. A duplicate command_id gets the stored result again, with duplicate = true.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_type",
+    "command_id",
+    "boot",
+    "msg",
+    "session_id",
+    "station_id",
+    "fencing_token",
+    "sequence",
+    "operation",
+    "status",
+    "uptime_ms",
+    "result",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "message_type": {
+      "const": "command_result"
+    },
+    "command_id": {
+      "$ref": "common.schema.json#/$defs/command_id"
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/session_id"
+    },
+    "station_id": {
+      "$ref": "common.schema.json#/$defs/station_id"
+    },
+    "boot": {
+      "$ref": "common.schema.json#/$defs/boot"
+    },
+    "msg": {
+      "$ref": "common.schema.json#/$defs/msg"
+    },
+    "fencing_token": {
+      "$ref": "common.schema.json#/$defs/fencing_token"
+    },
+    "sequence": {
+      "$ref": "common.schema.json#/$defs/sequence"
+    },
+    "operation": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "rejected",
+        "failed"
+      ],
+      "description": "completed: done. rejected: not executed, nothing changed. failed: attempted and a hardware error stopped it; the station has gone to its safe state or to fault."
+    },
+    "uptime_ms": {
+      "$ref": "common.schema.json#/$defs/uptime_ms"
+    },
+    "duplicate": {
+      "type": "boolean"
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Operation-specific content when completed (see operations.json, 'result'); null otherwise."
+    },
+    "error": {
+      "oneOf": [
+        {
+          "$ref": "common.schema.json#/$defs/error"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "type": "null"
+          },
+          "result": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "error": {
+            "$ref": "common.schema.json#/$defs/error"
+          }
+        }
+      }
+    }
+  ]
+}

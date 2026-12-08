@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/breadboard.schema.json",
+  "title": "Breadboard document: what the student builds in the web client",
+  "description": "Parts placed on holes, wires between holes and the fixed header pins, and the settings of the instruments. The same document serves the real station and the simulator; the server derives the netlist from it (netlist.schema.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "board", "parts", "wires", "sources"],
+  "properties": {
+    "schema": { "const": "remelec.breadboard/1" },
+    "board": {
+      "const": "remelec-bb30",
+      "description": "Geometry: columns 1-30; holes a-e of a column form one strip, f-j another (a centre gap between e and f); two rails along the top, ra1-ra30 and rb1-rb30, each one strip; and the header of fixed pins below the board."
+    },
+    "label": { "type": "string", "maxLength": 80 },
+    "parts": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "component", "legs"],
+        "properties": {
+          "ref": { "type": "string", "pattern": "^[A-Z]{1,2}[0-9]{1,2}$", "description": "R1, C2, U1, Q1, D1..." },
+          "component": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,32}$" },
+          "legs": {
+            "type": "object",
+            "description": "Pin of the part -> hole it is inserted in. Every pin with a leg in the package is listed.",
+            "additionalProperties": { "$ref": "#/$defs/hole" }
+          },
+          "rotation": { "enum": [0, 90, 180, 270], "description": "Drawing only." }
+        }
+      }
+    },
+    "wires": {
+      "type": "array",
+      "maxItems": 80,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "$ref": "#/$defs/endpoint" },
+          "to": { "$ref": "#/$defs/endpoint" },
+          "color": { "enum": ["red", "black", "blue", "green", "yellow", "orange", "white", "purple"] }
+        }
+      }
+    },
+    "sources": { "$ref": "station-plan.schema.json#/properties/sources" },
+    "ranges": { "$ref": "station-plan.schema.json#/properties/ranges" }
+  },
+  "$defs": {
+    "hole": {
+      "type": "string",
+      "pattern": "^([a-j]([1-9]|[12][0-9]|30)|r[ab]([1-9]|[12][0-9]|30))$"
+    },
+    "header_pin": {
+      "enum": ["H.GND1", "H.GND2", "H.GND3", "H.GND4", "H.PSU", "H.VA+", "H.VA-", "H.AFG", "H.CH1", "H.CH2", "H.A+", "H.A-"],
+      "description": "Fixed pins below the board: ground, supply output, op amp supplies (+12 V and -12 V, only for op amp supply pins), generator output, oscilloscope / voltmeter channels, ammeter."
+    },
+    "endpoint": { "oneOf": [{ "$ref": "#/$defs/hole" }, { "$ref": "#/$defs/header_pin" }] }
+  }
+}

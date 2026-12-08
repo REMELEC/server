@@ -1,0 +1,28 @@
+{
+  "stations": [
+    {
+      "station_id": "station-001",
+      "experiments": ["remelec-hw-demo"],
+      "safe_operation": "system.safe",
+      "safe_parameters": {},
+      "safe_timeout_seconds": 5,
+      "operations": {
+        "system.safe": {
+          "parameters": {}
+        },
+        "relay.set": {
+          "parameters": {
+            "channel": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "state": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Static files of the laboratory (versioned path, immutable), straight from the volume it publishes them to:
+	# precompressed, and without holding the application's threads (the simulation engine is 5.7 MB).
+	handle_path /lab/static/* {
+		root * /srv/labs/remelec-analog/static
+		header Cache-Control "public, max-age=31536000, immutable"
+		header Content-Security-Policy "default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'"
+		header X-Content-Type-Options nosniff
+		file_server {
+			precompressed gzip
+		}
+	}
+
+	handle_path /lab/* {
+		reverse_proxy remelec-lab:5000 {
+			header_up X-Forwarded-Prefix /lab
+		}
+	}
+
+	handle {
+		reverse_proxy web:8080
+	}
+}

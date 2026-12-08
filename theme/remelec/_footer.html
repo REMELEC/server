@@ -1,0 +1,19 @@
+<footer class="remelec-footer">
+    <div class="container remelec-footer-inner">
+        <div class="remelec-footer-brand">
+            <img src="{{ url_for('static', filename='remelec/logo/remelec-logo-dark.png') }}" alt="REMELEC - Remote Electronics Laboratory">
+            <p>Innovation, technology and open education</p>
+        </div>
+        <div class="remelec-footer-pillars" aria-label="REMELEC">
+            <div><img src="{{ url_for('static', filename='remelec/icons/remote-white.png') }}" alt=""><span>Remote access</span></div>
+            <div><img src="{{ url_for('static', filename='remelec/icons/modular-white.png') }}" alt=""><span>Modular hardware</span></div>
+            <div><img src="{{ url_for('static', filename='remelec/icons/education-white.png') }}" alt=""><span>Open education</span></div>
+            <div><img src="{{ url_for('static', filename='remelec/icons/open-white.png') }}" alt=""><span>Open source</span></div>
+        </div>
+        <div class="remelec-footer-bottom">
+            <span>&copy; {{ config.get('INSTITUTION_NAME', 'REMELEC') }}</span>
+            <a href="https://github.com/telmomm/REMELEC" target="_blank" rel="noopener noreferrer">github.com/telmomm/REMELEC</a>
+            <span>Learn &middot; Experiment &middot; Share</span>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/inventory.schema.json",
+  "title": "Station inventory: what is mounted on each C10 position of one station",
+  "description": "Declared by the lab staff, one file per station, versioned. The firmware cannot see components: the validator trusts this file, so every change goes through a maintenance session with selftest.paths.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "station_id", "version", "updated_at", "updated_by", "positions"],
+  "properties": {
+    "schema": { "const": "remelec.inventory/1" },
+    "station_id": { "$ref": "common.schema.json#/$defs/station_id" },
+    "version": { "type": "integer", "minimum": 1, "description": "Grows with every change; a circuit names the version it was built for." },
+    "updated_at": { "$ref": "common.schema.json#/$defs/timestamp" },
+    "updated_by": { "type": "string", "maxLength": 64 },
+    "ground_bus": {
+      "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 1, "maximum": 10 }],
+      "description": "Bus tied to GND if WP2 settles issue W1 that way; null until then."
+    },
+    "positions": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[2-8]$" },
+      "additionalProperties": { "$ref": "#/$defs/position" }
+    }
+  },
+  "$defs": {
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component", "pins"],
+      "properties": {
+        "component": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,32}$", "description": "Key in the component library." },
+        "pins": {
+          "type": "object",
+          "description": "Component pin -> board terminal.",
+          "propertyNames": { "enum": ["1", "2", "+", "-", "A", "K", "C", "B", "E", "W", "IN-", "IN+", "OUT"] },
+          "additionalProperties": { "enum": ["T1", "T2", "T3", "T4"] }
+        }
+      }
+    },
+    "position": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["variant", "op_amp"],
+          "description": "Variant A: a single op amp, wired on the board: pin 2 (IN-) T1, pin 3 (IN+) T2, pin 6 (OUT) T3, VA+ and VA- fixed. T4 free.",
+          "properties": {
+            "variant": { "const": "A" },
+            "op_amp": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,32}$" },
+            "note": { "type": "string", "maxLength": 80 }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["variant", "elements"],
+          "description": "Variant P: element A on T1-T2 and element B on T3-T4, or one TO-92 on T1-T2-T3.",
+          "properties": {
+            "variant": { "const": "P" },
+            "elements": { "type": "array", "minItems": 0, "maxItems": 2, "items": { "$ref": "#/$defs/element" } },
+            "note": { "type": "string", "maxLength": 80 }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["variant"],
+          "description": "Board present, nothing mounted.",
+          "properties": { "variant": { "const": "empty" }, "note": { "type": "string", "maxLength": 80 } }
+        }
+      ]
+    }
+  }
+}

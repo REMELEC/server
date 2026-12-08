@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/common.schema.json",
+  "title": "REMELEC station protocol v1: shared definitions",
+  "$defs": {
+    "schema_version": {
+      "const": 1
+    },
+    "station_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+      "description": "Station identity; equals the CN of its client certificate and the {station_id} of its topics."
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "LDE session the command belongs to."
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{8,64}$",
+      "description": "Unique per command (adapter: secrets.token_urlsafe(18)). Key of the idempotency cache."
+    },
+    "fencing_token": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Grows by one each time the adapter allocates the station to a session."
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Grows by one with each command the adapter issues to the station, across sessions."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 with time zone, from the server clock."
+    },
+    "uptime_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Milliseconds since the station started. The station has no wall clock in v1."
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_message",
+            "wrong_station",
+            "unknown_operation",
+            "invalid_parameters",
+            "expired",
+            "stale_sequence",
+            "stale_session",
+            "busy",
+            "safety_refused",
+            "station_fault",
+            "instrument_unavailable",
+            "hardware_error",
+            "stale_boot"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "detail": {
+          "type": "object",
+          "description": "Machine-readable context, e.g. {\"rule\": \"sources_together\", \"bus\": 3}. Rules of the firmware: absent_board (position), too_many_coils (coils), sources_together (bus), source_on_ground (bus: the ground rail, WP2 W1)."
+        }
+      }
+    },
+    "connection": {
+      "type": "string",
+      "pattern": "^[0-8]:(TCH1|TCH2|TIP|TIM|AFG_OUT|PSU_OUT|T1|T2|T3|T4):([1-9]|10)$",
+      "description": "One closed relay: position:terminal:bus. Position 0 = ACQ, 1 = GEN, 2-8 = C10 #1-#7."
+    },
+    "boot": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "v1.1: boot counter of the station, kept in its flash, one more at every start-up. With msg it orders every message the station sends; commands carry it as station_boot."
+    },
+    "msg": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "v1.1: number of the message within this boot, from 1; 0 only in the Last Will (signed at connection time). The adapter refuses a (boot, msg) not above the last one it accepted: replays."
+    }
+  }
+}

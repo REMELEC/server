@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/netlist.schema.json",
+  "title": "Netlist: the electrical content of a breadboard document",
+  "description": "Derived deterministically from a breadboard document (the web client derives it for feedback; the server derives it again and only trusts its own). Input of the validator; independent of any station.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "nets", "elements", "sources"],
+  "properties": {
+    "schema": { "const": "remelec.netlist/1" },
+    "breadboard_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "nets": {
+      "type": "array",
+      "description": "Nodes with something attached. The net holding ground is called GND; the others N1, N2... in order of their first hole.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "fixed", "holes"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^(GND|N[0-9]{1,3})$" },
+          "fixed": {
+            "type": "array", "uniqueItems": true,
+            "items": { "enum": ["GND", "PSU", "VA+", "VA-", "AFG", "CH1", "CH2", "A+", "A-"] },
+            "description": "Header pins on this net. More than one supply, or a supply with GND, is a short the validator refuses."
+          },
+          "holes": {
+            "type": "array", "items": { "type": "string" },
+            "description": "Strips of the net, as their first hole (a3 for the strip a3-e3), for the highlights."
+          }
+        }
+      }
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "component", "pins"],
+        "properties": {
+          "ref": { "type": "string" },
+          "component": { "type": "string" },
+          "pins": {
+            "type": "object",
+            "description": "Pin -> net id, or null when its strip holds nothing else.",
+            "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "null" }] }
+          }
+        }
+      }
+    },
+    "sources": { "$ref": "station-plan.schema.json#/properties/sources" },
+    "ranges": { "$ref": "station-plan.schema.json#/properties/ranges" }
+  }
+}

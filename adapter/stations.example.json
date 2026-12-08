@@ -1,0 +1,63 @@
+{
+  "stations": [
+    {
+      "station_id": "station-001",
+      "experiment_family": "example",
+      "experiments": [
+        "example-lab"
+      ],
+      "in_service": true,
+      "capabilities": [
+        "part-a",
+        "part-b"
+      ],
+      "safe_operation": "system.safe",
+      "safe_parameters": {},
+      "safe_timeout_seconds": 5,
+      "operations": {
+        "system.safe": {
+          "parameters": {},
+          "timeout_seconds": 5
+        },
+        "session.keepalive": {
+          "parameters": {},
+          "timeout_seconds": 5
+        },
+        "relay.set": {
+          "timeout_seconds": 5,
+          "parameters": {
+            "channel": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "state": {
+              "type": "boolean"
+            }
+          }
+        },
+        "pattern.apply": {
+          "timeout_seconds": 5,
+          "parameters": {
+            "items": {
+              "type": "array",
+              "maxItems": 16,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z][0-9]$"
+              }
+            }
+          }
+        }
+      },
+      "experiment_operations": {
+        "example-lab": [
+          "session.keepalive",
+          "relay.set",
+          "pattern.apply"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/components.schema.json",
+  "title": "Component library: every part that can be mounted on a C10 board",
+  "description": "Kept on the server (one file for the whole installation). The validator takes ratings and SPICE models from here; the web client takes names, symbols and pin labels.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "components"
+  ],
+  "properties": {
+    "schema": {
+      "const": "remelec.components/1"
+    },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9_.-]{1,32}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/component"
+      }
+    }
+  },
+  "$defs": {
+    "component": {
+      "type": "object",
+      "required": [
+        "type",
+        "label",
+        "pins",
+        "spice",
+        "breadboard"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "resistor",
+            "capacitor",
+            "inductor",
+            "diode",
+            "led",
+            "zener",
+            "bjt",
+            "opamp",
+            "potentiometer"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "What the student sees, e.g. \"1 kΩ\", \"TL071\"."
+        },
+        "part": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Manufacturer part number."
+        },
+        "pins": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "1",
+              "2",
+              "+",
+              "-",
+              "A",
+              "K",
+              "C",
+              "B",
+              "E",
+              "W",
+              "IN-",
+              "IN+",
+              "OUT",
+              "V+",
+              "V-"
+            ]
+          }
+        },
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "ohm, farad or henry, by type."
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "ratings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "power_w": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "voltage_v": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "current_a": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "reverse_voltage_v": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "vce_v": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "output_current_a": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "polarized": {
+          "type": "boolean"
+        },
+        "polarity": {
+          "enum": [
+            "npn",
+            "pnp"
+          ]
+        },
+        "spice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "R",
+                "C",
+                "L",
+                "D",
+                "Q",
+                "X"
+              ],
+              "description": "SPICE element letter; X = subcircuit."
+            },
+            "model": {
+              "type": "string",
+              "maxLength": 32,
+              "description": "Model or subcircuit name in the validator's model library."
+            },
+            "pin_order": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Order of the pins on the SPICE line (e.g. C B E, or IN+ IN- V+ V- OUT for an op amp, with V+ and V- tied to VA+ and VA-)."
+            }
+          }
+        },
+        "datasheet": {
+          "type": "string",
+          "format": "uri"
+        },
+        "breadboard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "package",
+            "legs"
+          ],
+          "description": "How the part sits on the breadboard: its package and which pin each leg is, in package order (null for an unused leg, e.g. DIP-8 pins 1, 5, 8).",
+          "properties": {
+            "package": {
+              "enum": [
+                "axial",
+                "radial",
+                "led",
+                "to92",
+                "dip8",
+                "trimmer"
+              ]
+            },
+            "legs": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 8,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "span": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8,
+              "description": "Holes between the first and last leg when it lies along a row (axial parts can stretch)."
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "resistor",
+                  "potentiometer"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value",
+              "ratings"
+            ],
+            "properties": {
+              "ratings": {
+                "required": [
+                  "power_w"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "capacitor"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value",
+              "ratings",
+              "polarized"
+            ],
+            "properties": {
+              "ratings": {
+                "required": [
+                  "voltage_v"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "diode",
+                  "led",
+                  "zener"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ratings"
+            ],
+            "properties": {
+              "ratings": {
+                "required": [
+                  "current_a",
+                  "reverse_voltage_v"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bjt"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ratings",
+              "polarity"
+            ],
+            "properties": {
+              "ratings": {
+                "required": [
+                  "current_a",
+                  "vce_v",
+                  "power_w"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "opamp"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ratings"
+            ],
+            "properties": {
+              "ratings": {
+                "required": [
+                  "output_current_a"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

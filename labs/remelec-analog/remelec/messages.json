@@ -1,0 +1,389 @@
+{
+  "schema": "remelec.messages/1",
+  "languages": [
+    "es",
+    "en"
+  ],
+  "messages": {
+    "AMM_ACROSS_SOURCE": {
+      "es": {
+        "message": "El amperímetro (A+ y A−) está directamente entre {source} y {other}: cortocircuitaría la fuente.",
+        "hint": "El amperímetro va en serie con una rama: abre la rama y pon A+ a un lado y A− al otro."
+      },
+      "en": {
+        "message": "The ammeter (A+ and A−) sits straight between {source} and {other}: it would short the source.",
+        "hint": "The ammeter goes in series with a branch: break the branch and put A+ on one side and A− on the other."
+      }
+    },
+    "AMM_OPEN": {
+      "es": {
+        "message": "Solo {present} del amperímetro está conectado: no circulará corriente por él.",
+        "hint": "Conecta también {missing}, o quita el amperímetro."
+      },
+      "en": {
+        "message": "Only {present} of the ammeter is connected: no current will flow through it.",
+        "hint": "Connect {missing} too, or remove the ammeter."
+      }
+    },
+    "AMM_SAME_NET": {
+      "es": {
+        "message": "A+ y A− están en el mismo nodo {net}: el amperímetro queda cortocircuitado y medirá 0.",
+        "hint": "Abre la rama: conecta A+ a un extremo del componente y A− al otro."
+      },
+      "en": {
+        "message": "A+ and A− are on the same node {net}: the ammeter is short-circuited and will read 0.",
+        "hint": "Break the branch: connect A+ to one end of the part and A− to the other."
+      }
+    },
+    "BB_HOLE_CONFLICT": {
+      "es": {
+        "message": "En el agujero {hole} hay dos cosas a la vez ({what}).",
+        "hint": "Mueve una de ellas a otro agujero de la misma columna."
+      },
+      "en": {
+        "message": "Hole {hole} holds two things at once ({what}).",
+        "hint": "Move one of them to another hole of the same column."
+      }
+    },
+    "BB_PART_SHORTED": {
+      "es": {
+        "message": "Las dos patas de {ref} ({part}) están en el mismo nodo: el componente queda cortocircuitado.",
+        "hint": "Pon cada pata en una columna distinta."
+      },
+      "en": {
+        "message": "Both legs of {ref} ({part}) are on the same node: the part is short-circuited.",
+        "hint": "Put each leg in a different column."
+      }
+    },
+    "BB_PART_UNKNOWN": {
+      "es": {
+        "message": "{ref} es un {part} que no está disponible en esta práctica.",
+        "hint": "Elige un componente de la paleta."
+      },
+      "en": {
+        "message": "{ref} is a {part}, which is not available in this session.",
+        "hint": "Pick a part from the palette."
+      }
+    },
+    "BB_SCHEMA": {
+      "es": {
+        "message": "La protoboard enviada no tiene un formato válido ({detail}).",
+        "hint": "Recarga la página e inténtalo de nuevo."
+      },
+      "en": {
+        "message": "The breadboard sent is not valid ({detail}).",
+        "hint": "Reload the page and try again."
+      }
+    },
+    "ELEC_AFG_LOAD": {
+      "es": {
+        "message": "El generador tendría que dar {current_ma} mA de pico y admite {limit_ma} mA.",
+        "hint": "Baja la amplitud o el offset, o aumenta la impedancia de la carga."
+      },
+      "en": {
+        "message": "The generator would have to supply {current_ma} mA peak; it allows {limit_ma} mA.",
+        "hint": "Lower the amplitude or offset, or raise the load impedance."
+      }
+    },
+    "ELEC_AMM_RANGE": {
+      "es": {
+        "message": "Por el amperímetro circularían unos {current_ma} mA: usará la escala alta.",
+        "hint": ""
+      },
+      "en": {
+        "message": "About {current_ma} mA would flow through the ammeter: it will use its high range.",
+        "hint": ""
+      }
+    },
+    "ELEC_BJT_LIMIT": {
+      "es": {
+        "message": "El transistor {part} ({ref}) superaría su límite de {what} ({value} frente a {rating}).",
+        "hint": "Aumenta la resistencia de base o de colector, o baja la tensión."
+      },
+      "en": {
+        "message": "Transistor {part} ({ref}) would exceed its {what} limit ({value} against {rating}).",
+        "hint": "Increase the base or collector resistor, or lower the voltage."
+      }
+    },
+    "ELEC_CAP_POLARITY": {
+      "es": {
+        "message": "El condensador electrolítico {ref} quedaría polarizado al revés ({voltage_v} V).",
+        "hint": "Conecta su terminal + al nodo de mayor tensión."
+      },
+      "en": {
+        "message": "The electrolytic capacitor {ref} would be reversed ({voltage_v} V).",
+        "hint": "Connect its + terminal to the higher node."
+      }
+    },
+    "ELEC_CAP_VOLTAGE": {
+      "es": {
+        "message": "El condensador {part} ({ref}) vería {voltage_v} V y admite {rating_v} V.",
+        "hint": "Baja la tensión aplicada."
+      },
+      "en": {
+        "message": "Capacitor {part} ({ref}) would see {voltage_v} V; it is rated {rating_v} V.",
+        "hint": "Lower the applied voltage."
+      }
+    },
+    "ELEC_DIODE_CURRENT": {
+      "es": {
+        "message": "Por {part} ({ref}) circularían {current_ma} mA y admite {rating_ma} mA.",
+        "hint": "Añade una resistencia en serie o baja la tensión."
+      },
+      "en": {
+        "message": "{current_ma} mA would flow through {part} ({ref}); it is rated {rating_ma} mA.",
+        "hint": "Add a series resistor or lower the voltage."
+      }
+    },
+    "ELEC_OPAMP_LOAD": {
+      "es": {
+        "message": "La salida del {part} ({ref}) tendría que dar {current_ma} mA y puede dar como máximo {limit_ma} mA.",
+        "hint": "Aumenta la resistencia de carga o de realimentación."
+      },
+      "en": {
+        "message": "The output of the {part} ({ref}) would have to supply {current_ma} mA; at most {limit_ma} mA is allowed.",
+        "hint": "Increase the load or feedback resistance."
+      }
+    },
+    "ELEC_POWER": {
+      "es": {
+        "message": "{part} ({ref}) disiparía {power_w} W y admite {rating_w} W.",
+        "hint": "Usa una tensión menor o una resistencia mayor."
+      },
+      "en": {
+        "message": "{part} ({ref}) would dissipate {power_w} W; it is rated {rating_w} W.",
+        "hint": "Use a lower voltage or a larger resistor."
+      }
+    },
+    "ELEC_PSU_LIMIT": {
+      "es": {
+        "message": "La fuente llegaría a su límite de {limit_ma} mA: su tensión bajará de los {voltage_v} V fijados.",
+        "hint": "Si no es lo que buscas, sube el límite o aumenta la carga."
+      },
+      "en": {
+        "message": "The supply would reach its {limit_ma} mA limit: its voltage will drop below the {voltage_v} V set.",
+        "hint": "If that is not intended, raise the limit or increase the load."
+      }
+    },
+    "ELEC_PSU_TRIP": {
+      "es": {
+        "message": "La fuente entregaría {current_ma} mA a {voltage_v} V y se desconectaría por protección.",
+        "hint": "Aumenta la carga o baja el límite de corriente."
+      },
+      "en": {
+        "message": "The supply would deliver {current_ma} mA at {voltage_v} V and switch itself off for protection.",
+        "hint": "Increase the load resistance or lower the current limit."
+      }
+    },
+    "ELEC_RANGE_CLIP": {
+      "es": {
+        "message": "El canal {channel} vería hasta {voltage_v} V y su escala llega a ±{range_v} V: la medida se saturará.",
+        "hint": "Cambia el canal a la escala alta."
+      },
+      "en": {
+        "message": "Channel {channel} would see up to {voltage_v} V; its range is ±{range_v} V: the reading will clip.",
+        "hint": "Switch the channel to its high range."
+      }
+    },
+    "ELEC_REVERSE_VOLTAGE": {
+      "es": {
+        "message": "{part} ({ref}) quedaría polarizado en inversa con {voltage_v} V y admite {rating_v} V.",
+        "hint": "Revisa la orientación o baja la tensión."
+      },
+      "en": {
+        "message": "{part} ({ref}) would see {voltage_v} V in reverse; it is rated {rating_v} V.",
+        "hint": "Check its orientation or lower the voltage."
+      }
+    },
+    "ELEC_SIM_FAILED": {
+      "es": {
+        "message": "No se ha podido comprobar este circuito por simulación, así que no se aplica.",
+        "hint": "Revisa las conexiones; si el circuito es correcto, avisa al profesorado."
+      },
+      "en": {
+        "message": "This circuit could not be checked by simulation, so it is not applied.",
+        "hint": "Check the connections; if the circuit is right, tell the teaching staff."
+      }
+    },
+    "ELEC_VA_BUDGET": {
+      "es": {
+        "message": "Los amplificadores consumirían {current_ma} mA de sus alimentaciones y la estación admite {limit_ma} mA.",
+        "hint": "Reduce las cargas de las salidas."
+      },
+      "en": {
+        "message": "The op amps would draw {current_ma} mA from their supplies; the station allows {limit_ma} mA.",
+        "hint": "Reduce the loads on their outputs."
+      }
+    },
+    "MAP_GND_UNAVAILABLE": {
+      "es": {
+        "message": "Esta estación todavía no puede conectar ningún nodo a GND, así que no puede montar un circuito con masa.",
+        "hint": "Usa la versión con simulador de esta práctica hasta que la estación se actualice."
+      },
+      "en": {
+        "message": "This station cannot connect any node to ground yet, so it cannot build a circuit that uses GND.",
+        "hint": "Use the simulator version of this practice until the station is updated."
+      }
+    },
+    "MAP_INVENTORY_CHANGED": {
+      "es": {
+        "message": "Los componentes de la estación han cambiado desde que empezaste la práctica.",
+        "hint": "Recarga la página para ver los componentes actuales."
+      },
+      "en": {
+        "message": "The components of the station changed since you started the session.",
+        "hint": "Reload the page to see the current components."
+      }
+    },
+    "MAP_PART_UNAVAILABLE": {
+      "es": {
+        "message": "La estación tiene {available} {part} y el circuito usa {used}.",
+        "hint": "Usa solo los componentes de la paleta, en la cantidad indicada."
+      },
+      "en": {
+        "message": "The station holds {available} {part} and the circuit uses {used}.",
+        "hint": "Use only the parts of the palette, in the quantity shown."
+      }
+    },
+    "MAP_TOO_MANY_NETS": {
+      "es": {
+        "message": "El circuito tiene {nets} nodos y la estación puede formar como máximo {limit}.",
+        "hint": "Simplifica el circuito o une nodos que no necesites separar."
+      },
+      "en": {
+        "message": "The circuit has {nets} nodes and the station can make at most {limit}.",
+        "hint": "Simplify the circuit or join nodes you do not need apart."
+      }
+    },
+    "MAP_FIRMWARE_RULE": {
+      "es": {
+        "message": "La estación rechazaría esta configuración de relés (regla {rule}, {detail}).",
+        "hint": "Es un fallo del validador, no del circuito: avisa al profesorado."
+      },
+      "en": {
+        "message": "The station would refuse this relay configuration (rule {rule}, {detail}).",
+        "hint": "This is a fault of the validator, not of the circuit: tell the staff."
+      }
+    },
+    "MAP_TOO_MANY_RELAYS": {
+      "es": {
+        "message": "El circuito necesita {coils} relés cerrados y la estación admite como máximo {limit}.",
+        "hint": "Simplifica el circuito o quita conexiones que no uses."
+      },
+      "en": {
+        "message": "The circuit needs {coils} closed relays; the station allows at most {limit}.",
+        "hint": "Simplify the circuit or remove connections you do not use."
+      }
+    },
+    "NET_FLOATING": {
+      "es": {
+        "message": "El nodo {net} no está unido a GND ni a ninguna fuente: su tensión no está definida.",
+        "hint": "Conecta ese nodo al resto del circuito."
+      },
+      "en": {
+        "message": "Node {net} is connected neither to GND nor to a source: its voltage is undefined.",
+        "hint": "Connect that node to the rest of the circuit."
+      }
+    },
+    "NET_SINGLE": {
+      "es": {
+        "message": "El nodo {net} tiene una sola conexión.",
+        "hint": "Comprueba si falta otra conexión a esa columna."
+      },
+      "en": {
+        "message": "Node {net} has a single connection.",
+        "hint": "Check whether another connection to that column is missing."
+      }
+    },
+    "OPAMP_OUTPUTS_TOGETHER": {
+      "es": {
+        "message": "Las salidas de {refs} están en el mismo nodo {net}.",
+        "hint": "Une las salidas a través de resistencias, o usa nodos distintos."
+      },
+      "en": {
+        "message": "The outputs of {refs} are on the same node {net}.",
+        "hint": "Join the outputs through resistors, or use separate nodes."
+      }
+    },
+    "OPAMP_SUPPLY": {
+      "es": {
+        "message": "{ref} ({part}) debe alimentarse con la pata 7 a +12 V y la pata 4 a −12 V de la regleta.",
+        "hint": "Conecta la pata 7 a +12 V y la pata 4 a −12 V."
+      },
+      "en": {
+        "message": "{ref} ({part}) must be supplied with pin 7 to +12 V and pin 4 to −12 V of the header.",
+        "hint": "Connect pin 7 to +12 V and pin 4 to −12 V."
+      }
+    },
+    "PIN_UNCONNECTED": {
+      "es": {
+        "message": "La pata {pin} de {ref} ({part}) está en una columna sin nada más: no está conectada a nada.",
+        "hint": "Conecta esa columna al nodo que debe ser su otro extremo."
+      },
+      "en": {
+        "message": "Leg {pin} of {ref} ({part}) is in a column with nothing else: it is connected to nothing.",
+        "hint": "Connect that column to the node that should be its other end."
+      }
+    },
+    "SRC_ON_OPAMP_OUTPUT": {
+      "es": {
+        "message": "{source} y la salida de {ref} ({part}, pata 6) están en el mismo nodo {net}: dos salidas se forzarían entre sí.",
+        "hint": "Conecta {source} a una entrada del amplificador, o a través de una resistencia."
+      },
+      "en": {
+        "message": "{source} and the output of {ref} ({part}, pin 6) are on the same node {net}: two outputs would fight each other.",
+        "hint": "Connect {source} to an input of the op amp, or through a resistor."
+      }
+    },
+    "SRC_SHORT_GND": {
+      "es": {
+        "message": "{source} está conectada directamente a GND (nodo {net}): sería un cortocircuito.",
+        "hint": "Pon una carga entre {source} y GND."
+      },
+      "en": {
+        "message": "{source} is connected straight to GND (node {net}): a short circuit.",
+        "hint": "Put a load between {source} and GND."
+      }
+    },
+    "SRC_TOGETHER": {
+      "es": {
+        "message": "La fuente (PSU) y el generador (AFG) están en el mismo nodo {net}: dos fuentes se forzarían entre sí.",
+        "hint": "Conecta cada fuente a un nodo distinto."
+      },
+      "en": {
+        "message": "The supply (PSU) and the generator (AFG) are on the same node {net}: two sources would fight each other.",
+        "hint": "Connect each source to a different node."
+      }
+    },
+    "STRUCT_PRACTICE_LIMIT": {
+      "es": {
+        "message": "En esta práctica {what} no puede superar {limit}.",
+        "hint": "Ajusta el valor dentro del límite de la práctica."
+      },
+      "en": {
+        "message": "In this session {what} cannot exceed {limit}.",
+        "hint": "Set the value within the limit of the session."
+      }
+    },
+    "SUPPLIES_TOGETHER": {
+      "es": {
+        "message": "{sources} están unidas en el nodo {net}: sería un cortocircuito entre alimentaciones.",
+        "hint": "Separa esas conexiones de la regleta."
+      },
+      "en": {
+        "message": "{sources} are joined on node {net}: a short between supplies.",
+        "hint": "Separate those header connections."
+      }
+    },
+    "VA_MISUSE": {
+      "es": {
+        "message": "Las tomas ±12 V solo pueden alimentar amplificadores operacionales, y el nodo {net} lleva {ref}.",
+        "hint": "Para alimentar otros componentes usa la fuente programable (PSU)."
+      },
+      "en": {
+        "message": "The ±12 V pins can only supply op amps, and node {net} holds {ref}.",
+        "hint": "To supply other parts, use the programmable supply (PSU)."
+      }
+    }
+  }
+}

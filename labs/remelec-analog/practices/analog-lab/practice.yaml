@@ -1,0 +1,26 @@
+# Analog Electronics Lab, real station: the parts of the allocated station (remelec.practice/1)
+schema: remelec.practice/1
+id: analog-lab
+lde_laboratory: remelec-analog
+mode: real
+title:
+  es: Laboratorio de Electrónica Analógica · Placa real
+  en: Analog Electronics Lab · Real station
+summary:
+  es: "Monta circuitos en una protoboard y mídelos en una estación REMELEC real: fuente, generador, multímetro y osciloscopio."
+  en: "Build circuits on a breadboard and measure them on a real REMELEC station: supply, generator, multimeter and oscilloscope."
+guide:
+  es: guide.es.md
+  en: guide.en.md
+instruments:
+- psu
+- afg
+- voltmeter
+- ammeter
+- scope
+guides:
+- p1-ohm
+- p2-rc-lowpass
+- p3-inverting-amp
+on_simulation_failure: refuse
+max_time_s: 1800

@@ -1,0 +1,40 @@
+# P2 · RC low-pass filter (simulator) — sim mode (remelec.practice/1)
+schema: remelec.practice/1
+id: p2-rc-lowpass-sim
+lde_laboratory: remelec-p2-rc-lowpass-sim
+listed: false
+mode: sim
+title:
+  es: P2 · Filtro RC paso bajo (simulador)
+  en: P2 · RC low-pass filter (simulator)
+summary:
+  es: Respuesta en frecuencia de un filtro RC de primer orden.
+  en: Frequency response of a first-order RC filter.
+guide:
+  es: guide.es.md
+  en: guide.en.md
+requires:
+  components:
+  - R_1k
+  - C_100n
+instruments:
+- afg
+- scope
+- voltmeter
+limits:
+  afg_amplitude_max_vpp: 5
+  afg_offset_max_v: 2
+  afg_frequency_max_hz: 50000
+templates:
+- id: start
+  label:
+    es: Circuito de partida
+    en: Starting circuit
+  file: start.breadboard.json
+on_simulation_failure: refuse
+max_time_s: 1800
+palette:
+- R_1k
+- R_10k
+- C_100n
+- C_10u_E

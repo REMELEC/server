@@ -1,0 +1,38 @@
+# P1 · Ohm's law (simulator) — sim mode (remelec.practice/1)
+schema: remelec.practice/1
+id: p1-ohm-sim
+lde_laboratory: remelec-p1-ohm-sim
+listed: false
+mode: sim
+title:
+  es: P1 · Ley de Ohm (simulador)
+  en: P1 · Ohm's law (simulator)
+summary:
+  es: Tensión y corriente en una resistencia.
+  en: Voltage and current in a resistor.
+guide:
+  es: guide.es.md
+  en: guide.en.md
+requires:
+  components:
+  - R_1k
+instruments:
+- psu
+- voltmeter
+- ammeter
+limits:
+  psu_voltage_max: 10
+  psu_current_max_ma: 20
+templates:
+- id: start
+  label:
+    es: Circuito de partida
+    en: Starting circuit
+  file: start.breadboard.json
+on_simulation_failure: refuse
+max_time_s: 1200
+palette:
+- R_1k
+- R_10k
+- R_100
+- LED_RED

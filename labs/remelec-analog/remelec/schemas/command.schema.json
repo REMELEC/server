@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/command.schema.json",
+  "title": "Command: server -> station, topic remelec/v1/stations/{station_id}/commands",
+  "description": "QoS 1, never retained, MQTT 5 Message Expiry Interval = expires_at - issued_at. Parameters are checked against operations.json by the adapter and again by the firmware.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_type",
+    "command_id",
+    "session_id",
+    "station_id",
+    "station_boot",
+    "fencing_token",
+    "issued_at",
+    "expires_at",
+    "sequence",
+    "operation",
+    "parameters"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "message_type": {
+      "const": "command"
+    },
+    "command_id": {
+      "$ref": "common.schema.json#/$defs/command_id"
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/session_id"
+    },
+    "station_id": {
+      "$ref": "common.schema.json#/$defs/station_id"
+    },
+    "station_boot": {
+      "$ref": "common.schema.json#/$defs/boot",
+      "description": "v1.1: the boot of the station this command is for (from its last status). A command recorded before a restart is refused (stale_boot)."
+    },
+    "fencing_token": {
+      "$ref": "common.schema.json#/$defs/fencing_token"
+    },
+    "issued_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "expires_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "sequence": {
+      "$ref": "common.schema.json#/$defs/sequence"
+    },
+    "operation": {
+      "enum": [
+        "system.safe",
+        "session.keepalive",
+        "station.state",
+        "circuit.apply",
+        "circuit.clear",
+        "psu.set",
+        "psu.off",
+        "psu.measure",
+        "afg.set",
+        "afg.off",
+        "channel.range",
+        "meter.voltage",
+        "meter.current",
+        "scope.capture",
+        "system.scan",
+        "selftest.chain",
+        "selftest.paths"
+      ]
+    },
+    "parameters": {
+      "type": "object"
+    }
+  }
+}

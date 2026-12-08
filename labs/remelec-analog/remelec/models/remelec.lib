@@ -1,0 +1,23 @@
+* REMELEC validator model library (T4.5). One entry per spice.model of the component library.
+* The validator only needs load currents and voltages, not dynamics: the op amp is generic.
+
+* Generic op amp: pins IN+ IN- V+ V- OUT. Gain 1e5, output limited 1.5 V inside the rails, 10 ohm output.
+.subckt OPAMP_GENERIC inp inn vp vn out
+* One pole: A0 = 1e5 (Ga x Rg), pole at 30 Hz (Rg, Cg), so GBW = 3 MHz, TL071 class. A model without a pole and with
+* a hard min/max limiter does not converge in transient with feedback. The output stays 1.5 V from each rail, reached
+* smoothly: x / (1 + |x|^6)^(1/6) is linear to 1e-4 up to 20 % of the swing and saturates without a kink.
+Rin inp inn 10Meg
+Ga 0 g inp inn 1e-3
+Rg g 0 1e8
+Cg g 0 53p
+Bo o 0 V = (V(vp)+V(vn))/2 + ((V(vp)-V(vn))/2-1.5)*(V(g)-(V(vp)+V(vn))/2)/((V(vp)-V(vn))/2-1.5)/pow(1+pow(abs((V(g)-(V(vp)+V(vn))/2)/((V(vp)-V(vn))/2-1.5)),6),1/6)
+Ro o out 10
+Rsp vp 0 2.2k
+Rsn vn 0 2.2k
+.ends OPAMP_GENERIC
+
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 BV=100 IBV=100u CJO=4p TT=20n)
+.model LED_RED D(IS=1e-20 N=1.8 RS=5 BV=5 IBV=10u CJO=10p)
+.model BZX55C5V1 D(IS=1n RS=2 N=1.5 BV=5.1 IBV=5m CJO=100p)
+.model BC547B NPN(IS=7.049f BF=374.6 VAF=62.79 IKF=0.08 ISE=68.13f NE=1.576 BR=1 VAR=10 IKR=1 ISC=0.1p NC=2 RB=10 RE=0.66 RC=1.32 CJE=11.5p CJC=5.25p TF=410p TR=10n)
+.model BC557B PNP(IS=7.049f BF=374.6 VAF=62.79 IKF=0.08 ISE=68.13f NE=1.576 BR=1 VAR=10 IKR=1 ISC=0.1p NC=2 RB=10 RE=0.66 RC=1.32 CJE=11.5p CJC=5.25p TF=410p TR=10n)

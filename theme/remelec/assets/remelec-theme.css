@@ -1,0 +1,487 @@
+:root {
+    --remelec-navy: #0B2D52;
+    --remelec-blue: #007ACC;
+    --remelec-teal: #00BFA6;
+    --remelec-orange: #F57C00;
+    --remelec-ice: #E6EEF6;
+    --remelec-night: #071B33;
+    --remelec-sky: #8CC4EE;
+    --bs-primary-rgb: 11, 45, 82;
+    --bs-secondary-rgb: 245, 124, 0;
+    --bs-success-rgb: 0, 191, 166;
+    --bs-link-color: var(--remelec-blue);
+    --bs-link-hover-color: var(--remelec-orange);
+    --bs-body-color: #1B2B3A;
+    --bs-body-bg: #F6FAFD;
+}
+
+body {
+    background-color: #F6FAFD;
+    background-image: url("backgrounds/remelec-background-light.png");
+    background-position: center top;
+    background-size: cover;
+    color: #1B2B3A;
+    font-family: "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--remelec-navy);
+    font-weight: 600;
+}
+
+h2 {
+    border-bottom: 0;
+}
+
+h2::after {
+    background: var(--remelec-orange);
+    content: "";
+    display: block;
+    height: 3px;
+    margin-top: 0.5rem;
+    width: 3rem;
+}
+
+.container > h1.text-center {
+    font-size: 2rem !important;
+    line-height: 1.15;
+    margin-inline: auto;
+    max-width: 22ch;
+}
+
+.card {
+    border-color: #CFDDE9;
+    border-radius: 0.5rem;
+    box-shadow: none;
+}
+
+.card img[alt="REMELEC"] {
+    display: block;
+    height: auto;
+    margin: 0 auto 1rem;
+    max-height: 78px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.remelec-home {
+    align-items: center;
+    background-color: var(--remelec-night);
+    background-image: linear-gradient(90deg, rgba(7, 27, 51, 0.96), rgba(11, 45, 82, 0.84)), url("backgrounds/remelec-background-dark.png");
+    background-position: center;
+    background-size: cover;
+    border-radius: 0.5rem;
+    color: #fff;
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-bottom: 2rem;
+    padding: 2.5rem;
+}
+
+.remelec-home-copy {
+    max-width: 42rem;
+}
+
+.remelec-home h1 {
+    color: #fff;
+    font-size: 2.75rem;
+    line-height: 1.05;
+    margin: 0.25rem 0 0.75rem;
+}
+
+.remelec-home-eyebrow {
+    color: var(--remelec-sky);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.remelec-home-description {
+    color: var(--remelec-ice);
+    font-size: 1.1rem;
+    line-height: 1.5;
+    max-width: 38rem;
+}
+
+.remelec-home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+.remelec-home .btn-primary {
+    --bs-btn-bg: var(--remelec-orange);
+    --bs-btn-border-color: var(--remelec-orange);
+    --bs-btn-hover-bg: #D96D00;
+    --bs-btn-hover-border-color: #D96D00;
+    font-weight: 600;
+}
+
+.remelec-home-motto {
+    color: var(--remelec-sky);
+    font-weight: 600;
+    margin: 1.5rem 0 0;
+}
+
+.remelec-home-motto span {
+    color: var(--remelec-orange);
+    padding: 0 0.25rem;
+}
+
+.remelec-home-mark {
+    height: auto;
+    max-width: 180px;
+    width: 18vw;
+}
+
+.remelec-pillars {
+    border-bottom: 1px solid #CFDDE9;
+    border-top: 1px solid #CFDDE9;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 2rem;
+}
+
+.remelec-pillars > div {
+    align-items: center;
+    border-left: 1px solid #CFDDE9;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+    min-width: 0;
+    padding: 1rem 0.5rem;
+}
+
+.remelec-pillars > div:first-child {
+    border-left: 0;
+}
+
+.remelec-pillars img {
+    flex: 0 0 auto;
+    height: 34px;
+    width: 34px;
+}
+
+.remelec-pillars span {
+    color: var(--remelec-navy);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.remelec-catalog {
+    margin: 0 0 2.5rem;
+}
+
+.remelec-catalog-heading {
+    align-items: end;
+    border-bottom: 1px solid #CFDDE9;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+}
+
+.remelec-catalog-heading .remelec-home-eyebrow {
+    margin-bottom: 0.25rem;
+}
+
+.remelec-catalog-heading h2 {
+    margin: 0;
+}
+
+.remelec-catalog-count {
+    color: #607181;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.remelec-lab-group {
+    margin-top: 1.5rem;
+}
+
+.remelec-lab-group h3 {
+    border-left: 4px solid var(--remelec-orange);
+    font-size: 1.1rem;
+    margin: 0 0 0.75rem;
+    padding-left: 0.65rem;
+}
+
+.remelec-lab-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.remelec-lab-item {
+    align-items: flex-start;
+    background: #fff;
+    border: 1px solid #CFDDE9;
+    border-radius: 0.45rem;
+    display: flex;
+    gap: 0.85rem;
+    min-width: 0;
+    padding: 1rem;
+}
+
+.remelec-lab-icon {
+    flex: 0 0 auto;
+    height: 42px;
+    object-fit: contain;
+    width: 42px;
+}
+
+.remelec-lab-copy {
+    min-width: 0;
+}
+
+.remelec-lab-copy h4 {
+    font-size: 1rem;
+    margin: 0;
+}
+
+.remelec-lab-copy p {
+    color: #526778;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    margin: 0.35rem 0 0.55rem;
+}
+
+.remelec-lab-copy a {
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.remelec-empty-catalog {
+    background: #fff;
+    border: 1px dashed #9CB3C7;
+    border-radius: 0.45rem;
+    color: #526778;
+    padding: 1rem;
+}
+
+a {
+    color: var(--remelec-blue);
+}
+
+a:hover {
+    color: var(--remelec-orange);
+}
+
+.remelec-header {
+    background: #fff;
+    border-bottom: 1px solid var(--remelec-ice);
+    padding: 0.65rem 0;
+}
+
+.remelec-header-inner {
+    align-items: center;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
+.remelec-brand {
+    display: inline-flex;
+    max-width: 100%;
+    text-decoration: none;
+}
+
+.remelec-brand img {
+    height: auto;
+    max-height: 72px;
+    max-width: min(390px, 72vw);
+    object-fit: contain;
+}
+
+.remelec-description {
+    color: #526778;
+    margin: 0.2rem 0 0;
+}
+
+.remelec-account {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.remelec-account form {
+    margin: 0;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--remelec-navy);
+    --bs-btn-border-color: var(--remelec-navy);
+    --bs-btn-hover-bg: var(--remelec-blue);
+    --bs-btn-hover-border-color: var(--remelec-blue);
+    --bs-btn-active-bg: var(--remelec-blue);
+    --bs-btn-active-border-color: var(--remelec-blue);
+}
+
+.btn-secondary {
+    --bs-btn-bg: var(--remelec-orange);
+    --bs-btn-border-color: var(--remelec-orange);
+    --bs-btn-hover-bg: #D96D00;
+    --bs-btn-hover-border-color: #D96D00;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--remelec-navy);
+    --bs-btn-border-color: var(--remelec-ice);
+    --bs-btn-hover-bg: var(--remelec-navy);
+    --bs-btn-hover-border-color: var(--remelec-navy);
+    --bs-btn-hover-color: #fff;
+}
+
+.bg-primary {
+    --bs-bg-opacity: 1;
+    background-color: var(--remelec-navy) !important;
+}
+
+.remelec-footer {
+    background-color: var(--remelec-night);
+    background-image: linear-gradient(rgba(7, 27, 51, 0.88), rgba(7, 27, 51, 0.92)), url("backgrounds/remelec-background-dark.png");
+    background-position: center 62%;
+    background-size: cover;
+    color: var(--remelec-ice);
+    margin-top: 3rem;
+    padding: 1.8rem 0 1rem;
+}
+
+.remelec-footer-inner {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(12rem, 1fr) 2fr;
+}
+
+.remelec-footer-brand img {
+    display: block;
+    height: auto;
+    max-width: min(270px, 100%);
+}
+
+.remelec-footer-brand p {
+    color: var(--remelec-sky);
+    margin: 0.75rem 0 0;
+}
+
+.remelec-footer-pillars {
+    align-items: center;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.remelec-footer-pillars > div {
+    align-items: center;
+    border-left: 1px solid rgba(140, 196, 238, 0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+    padding: 0.35rem;
+    text-align: center;
+}
+
+.remelec-footer-pillars img {
+    height: 32px;
+    width: 32px;
+}
+
+.remelec-footer-pillars span {
+    color: var(--remelec-ice);
+    font-size: 0.82rem;
+}
+
+.remelec-footer-bottom {
+    align-items: center;
+    border-top: 1px solid rgba(140, 196, 238, 0.3);
+    color: #B8CCDE;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    padding-top: 0.85rem;
+}
+
+.remelec-footer a {
+    color: var(--remelec-sky);
+    text-decoration: none;
+}
+
+.remelec-footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+    .remelec-catalog-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .remelec-home {
+        grid-template-columns: 1fr;
+        padding: 1.5rem;
+    }
+
+    .remelec-home h1 {
+        font-size: 2.25rem;
+    }
+
+    .remelec-home-mark {
+        display: none;
+    }
+
+    .remelec-pillars {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .remelec-pillars > div:nth-child(odd) {
+        border-left: 0;
+    }
+
+    .remelec-pillars > div:nth-child(n + 3) {
+        border-top: 1px solid #CFDDE9;
+    }
+
+    .remelec-header-inner {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .remelec-footer-inner {
+        grid-template-columns: 1fr;
+    }
+
+    .remelec-footer-pillars {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .remelec-footer-pillars > div:nth-child(odd) {
+        border-left: 0;
+    }
+}
+/* Laboratory cards: the title sits on the navy header (the h2 rule above would paint it navy on navy). */
+.card-header.bg-primary h2,
+.card-header.bg-primary h2 * {
+    color: #fff;
+}
+
+.card-header.bg-primary h2 img {
+    background: transparent;
+    filter: brightness(0) invert(1);
+    padding: 2px;
+    vertical-align: middle;
+    margin-right: 0.35rem;
+}

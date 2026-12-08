@@ -1,0 +1,43 @@
+# What is mounted on station-001 (remelec.inventory/1). Bump `version` with every change and run a
+# maintenance session (selftest.paths) before putting the station back in service.
+# ground_bus: the bus tied to GND (WP2 W1: B10, the ground rail); null on a station without one.
+schema: remelec.inventory/1
+station_id: station-001
+version: 4
+updated_at: '2026-11-10T09:00:00+00:00'
+updated_by: tmiguel
+ground_bus: 10          # WP2 W1, decided 2026-11-11: B10 tied to GND on GEN (the ground rail)
+positions:
+  '2':
+    variant: P
+    elements:
+    - component: R_1k
+      pins:
+        '1': T1
+        '2': T2
+    - component: C_100n
+      pins:
+        '1': T3
+        '2': T4
+  '3':
+    variant: A
+    op_amp: U_TL071
+  '4':
+    variant: P
+    elements:
+    - component: Q_BC547B
+      pins:
+        C: T1
+        B: T2
+        E: T3
+  '5':
+    variant: P
+    elements:
+    - component: R_10k
+      pins:
+        '1': T1
+        '2': T2
+    - component: LED_RED
+      pins:
+        A: T3
+        K: T4

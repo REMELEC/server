@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REMELEC · Laboratorio</title>
+  <link rel="icon" href="{{ url_for('static', filename='remelec-logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lab.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/katex/0.16.22/katex.min.css') }}">
+</head>
+<body data-api="{{ api_base }}" data-static="{{ url_for('static', filename='') }}">
+  <header class="topbar">
+    <img src="{{ url_for('static', filename='remelec-logo.png') }}" alt="REMELEC" class="logo">
+    <span id="practice-title" class="title"></span>
+    <span id="mode-badge" class="badge"></span>
+    <a id="other-mode" class="other-mode" hidden></a>
+    <span class="spacer"></span>
+    <span id="station" class="muted"></span>
+    <span id="timer" class="timer"></span>
+    <span id="connection" class="conn" data-i18n="connected"></span>
+    <span class="lang"><button data-lang="es">ES</button> | <button data-lang="en">EN</button></span>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <div id="loader" class="loader" hidden role="status" aria-live="polite">
+    <div class="loader-box">
+      <img src="{{ url_for('static', filename='remelec-logo.png') }}" alt="" class="loader-logo">
+      <h2 data-i18n="loading_title"></h2>
+      <div class="loader-board" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <p id="loader-phrase" class="loader-phrase"></p>
+      <div class="loader-bar"><span id="loader-bar"></span></div>
+      <p id="loader-detail" class="muted small"></p>
+    </div>
+  </div>
+  <main class="layout">
+    <aside class="left panel">
+      <nav class="tabs"><button data-tab="parts" class="on" data-i18n="tab_parts"></button><button data-tab="guide" data-i18n="tab_guide"></button></nav>
+      <section id="tab-parts">
+        <ul id="palette" class="palette"></ul>
+        <p class="help" data-i18n="help_parts"></p>
+        <p class="help" data-i18n="help_wires"></p>
+        <div class="wire-colors" id="wire-colors"></div>
+      </section>
+      <section id="tab-guide" hidden>
+        <label class="guide-pick"><span data-i18n="guide_pick"></span><select id="guide-select"></select></label>
+        <p id="guide-summary" class="help"></p>
+        <div id="templates" class="templates"></div>
+        <article id="guide" class="guide"></article>
+      </section>
+    </aside>
+    <section class="centre">
+      <div class="panel board-panel">
+        <div class="panel-head"><strong data-i18n="breadboard"></strong><span id="draft-state" class="draft"></span></div>
+        <svg id="board" viewBox="0 0 900 640" role="application" aria-label="breadboard"></svg>
+        <p id="nodes" class="nodes muted"></p>
+      </div>
+      <div class="panel check-panel">
+        <div class="panel-head"><strong data-i18n="check"></strong></div>
+        <ul id="issues" class="issues"></ul>
+        <div class="actions">
+          <button id="btn-check" data-i18n="btn_check"></button>
+          <button id="btn-apply" class="primary" data-i18n="btn_apply"></button>
+          <button id="btn-undo" data-i18n="btn_undo"></button>
+          <button id="btn-clear" class="danger" data-i18n="btn_clear"></button>
+          <button id="btn-save" data-i18n="btn_save"></button>
+          <label class="file"><span data-i18n="btn_load"></span><input id="file-load" type="file" accept=".json,application/json"></label>
+        </div>
+      </div>
+    </section>
+    <aside class="right panel">
+      <nav class="tabs" id="instrument-tabs"></nav>
+      <section id="inst-psu" class="inst" hidden></section>
+      <section id="inst-afg" class="inst" hidden></section>
+      <section id="inst-dmm" class="inst" hidden></section>
+      <section id="inst-scope" class="inst" hidden></section>
+      <div id="summary" class="summary"></div>
+    </aside>
+  </main>
+  <script defer src="{{ url_for('static', filename='vendor/katex/0.16.22/katex.min.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

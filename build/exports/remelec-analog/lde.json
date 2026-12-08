@@ -1,0 +1,1132 @@
+{
+  "laboratories": {
+    "remelec-analog-sim": {
+      "display_name": "Laboratorio de Electrónica Analógica · Simulador",
+      "description": "Monta cualquier circuito con todos los componentes de la biblioteca y mídelo con los instrumentos simulados, sin esperas.",
+      "category": "Simulados",
+      "keywords": [
+        "electrónica analógica",
+        "REMELEC",
+        "simulador"
+      ],
+      "max_time": 7200,
+      "image": "/static/remelec/icons/remote.png",
+      "resources": [
+        "remelec-sim-1",
+        "remelec-sim-2",
+        "remelec-sim-3",
+        "remelec-sim-4",
+        "remelec-sim-5",
+        "remelec-sim-6",
+        "remelec-sim-7",
+        "remelec-sim-8",
+        "remelec-sim-9",
+        "remelec-sim-10",
+        "remelec-sim-11",
+        "remelec-sim-12",
+        "remelec-sim-13",
+        "remelec-sim-14",
+        "remelec-sim-15",
+        "remelec-sim-16",
+        "remelec-sim-17",
+        "remelec-sim-18",
+        "remelec-sim-19",
+        "remelec-sim-20",
+        "remelec-sim-21",
+        "remelec-sim-22",
+        "remelec-sim-23",
+        "remelec-sim-24",
+        "remelec-sim-25",
+        "remelec-sim-26",
+        "remelec-sim-27",
+        "remelec-sim-28",
+        "remelec-sim-29",
+        "remelec-sim-30",
+        "remelec-sim-31",
+        "remelec-sim-32",
+        "remelec-sim-33",
+        "remelec-sim-34",
+        "remelec-sim-35",
+        "remelec-sim-36",
+        "remelec-sim-37",
+        "remelec-sim-38",
+        "remelec-sim-39",
+        "remelec-sim-40",
+        "remelec-sim-41",
+        "remelec-sim-42",
+        "remelec-sim-43",
+        "remelec-sim-44",
+        "remelec-sim-45",
+        "remelec-sim-46",
+        "remelec-sim-47",
+        "remelec-sim-48",
+        "remelec-sim-49",
+        "remelec-sim-50",
+        "remelec-sim-51",
+        "remelec-sim-52",
+        "remelec-sim-53",
+        "remelec-sim-54",
+        "remelec-sim-55",
+        "remelec-sim-56",
+        "remelec-sim-57",
+        "remelec-sim-58",
+        "remelec-sim-59",
+        "remelec-sim-60"
+      ]
+    },
+    "remelec-analog": {
+      "display_name": "Laboratorio de Electrónica Analógica · Placa real",
+      "description": "Monta circuitos en una protoboard y mídelos en una estación REMELEC real: fuente, generador, multímetro y osciloscopio.",
+      "category": "Reales",
+      "keywords": [
+        "electrónica analógica",
+        "REMELEC",
+        "estación real"
+      ],
+      "max_time": 1800,
+      "image": "/static/remelec/icons/modular.png",
+      "resources": [
+        "remelec-slot-1"
+      ]
+    }
+  },
+  "resources": {
+    "remelec-sim-1": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-2": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-3": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-4": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-5": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-6": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-7": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-8": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-9": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-10": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-11": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-12": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-13": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-14": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-15": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-16": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-17": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-18": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-19": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-20": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-21": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-22": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-23": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-24": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-25": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-26": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-27": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-28": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-29": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-30": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-31": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-32": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-33": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-34": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-35": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-36": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-37": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-38": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-39": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-40": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-41": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-42": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-43": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-44": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-45": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-46": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-47": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-48": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-49": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-50": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-51": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-52": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-53": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-54": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-55": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-56": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-57": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-58": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-59": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-sim-60": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "simulator"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/sim",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    },
+    "remelec-slot-1": {
+      "url": "http://remelec-lab:5000",
+      "features": [
+        "remelec-analog",
+        "station"
+      ],
+      "healthchecks": {
+        "readiness": {
+          "type": "json-success",
+          "url": "http://remelec-lab:5000/health/slot/1",
+          "timeout": 5,
+          "idle_only": true
+        }
+      },
+      "login": "remelec_lab",
+      "password": "${REMELEC_LAB_PASSWORD}"
+    }
+  }
+}

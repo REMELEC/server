@@ -1,0 +1,217 @@
+{
+  "stations": [
+    {
+      "station_id": "station-001",
+      "experiment_family": "remelec-analog",
+      "experiments": [
+        "remelec-analog"
+      ],
+      "in_service": true,
+      "security": "psk",
+      "capabilities": [
+        "C_100n",
+        "LED_RED",
+        "Q_BC547B",
+        "R_10k",
+        "R_1k",
+        "U_TL071"
+      ],
+      "safe_operation": "system.safe",
+      "safe_parameters": {},
+      "safe_timeout_seconds": 5,
+      "operations": {
+        "system.safe": {
+          "parameters": {},
+          "timeout_seconds": 5
+        },
+        "session.keepalive": {
+          "parameters": {},
+          "timeout_seconds": 5
+        },
+        "circuit.apply": {
+          "parameters": {
+            "connections": {
+              "type": "array",
+              "maxItems": 60,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[0-8]:(TCH1|TCH2|TIP|TIM|AFG_OUT|PSU_OUT|T1|T2|T3|T4):([1-9]|10)$"
+              }
+            }
+          },
+          "timeout_seconds": 5
+        },
+        "circuit.clear": {
+          "parameters": {},
+          "timeout_seconds": 5
+        },
+        "psu.set": {
+          "parameters": {
+            "voltage": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "current_limit_ma": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 150
+            }
+          },
+          "timeout_seconds": 5
+        },
+        "psu.off": {
+          "parameters": {},
+          "timeout_seconds": 5
+        },
+        "psu.measure": {
+          "parameters": {},
+          "timeout_seconds": 5
+        },
+        "afg.set": {
+          "parameters": {
+            "waveform": {
+              "type": "string",
+              "enum": [
+                "sine",
+                "triangle",
+                "square"
+              ]
+            },
+            "frequency_hz": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100000
+            },
+            "amplitude_vpp": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "offset_v": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 5
+            }
+          },
+          "timeout_seconds": 5
+        },
+        "afg.off": {
+          "parameters": {},
+          "timeout_seconds": 5
+        },
+        "channel.range": {
+          "parameters": {
+            "channel": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "range": {
+              "type": "string",
+              "enum": [
+                "high",
+                "low"
+              ]
+            }
+          },
+          "timeout_seconds": 5
+        },
+        "meter.voltage": {
+          "parameters": {
+            "channel": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            }
+          },
+          "timeout_seconds": 5
+        },
+        "meter.current": {
+          "parameters": {
+            "range": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "low",
+                "high"
+              ]
+            }
+          },
+          "timeout_seconds": 5
+        },
+        "scope.capture": {
+          "parameters": {
+            "sample_rate": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3777777
+            },
+            "samples": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 8192
+            },
+            "trigger_channel": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "trigger_level_v": {
+              "type": "number",
+              "minimum": -12.5,
+              "maximum": 12.5
+            },
+            "trigger_edge": {
+              "type": "string",
+              "enum": [
+                "rising",
+                "falling"
+              ]
+            },
+            "pretrigger": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8191
+            }
+          },
+          "timeout_seconds": 15
+        },
+        "system.scan": {
+          "parameters": {},
+          "timeout_seconds": 10
+        },
+        "selftest.chain": {
+          "parameters": {},
+          "timeout_seconds": 10
+        },
+        "selftest.paths": {
+          "parameters": {},
+          "timeout_seconds": 120
+        },
+        "station.state": {
+          "parameters": {},
+          "timeout_seconds": 5
+        }
+      },
+      "experiment_operations": {
+        "remelec-analog": [
+          "session.keepalive",
+          "station.state",
+          "circuit.apply",
+          "circuit.clear",
+          "psu.set",
+          "psu.off",
+          "psu.measure",
+          "afg.set",
+          "afg.off",
+          "channel.range",
+          "meter.voltage",
+          "meter.current",
+          "scope.capture"
+        ]
+      }
+    }
+  ]
+}

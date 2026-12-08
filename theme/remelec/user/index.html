@@ -1,0 +1,74 @@
+{% extends "default/user/index.html" %}
+
+{% block head %}{{ super() }}{% include "remelec/_head.html" %}{% endblock %}
+{% block header %}{% include "remelec/_header.html" %}{% endblock %}
+{% block footer %}{% include "remelec/_footer.html" %}{% endblock %}
+{% block tail %}
+{{ super() }}
+<script>
+(function () {
+	let activeLaboratory = null;
+	const buttons = Array.from(document.querySelectorAll(".access-btn"));
+
+	buttons.forEach(button => {
+		const label = button.querySelector("span");
+		if (label) button.dataset.idleLabel = label.textContent;
+	});
+
+	function releaseButtons(message) {
+		buttons.forEach(button => {
+			button.removeAttribute("disabled");
+			const label = button.querySelector("span");
+			if (label) label.textContent = button.dataset.idleLabel || "Acceder";
+			button.querySelector(".icon-normal")?.style.removeProperty("display");
+			const spinner = button.querySelector(".icon-spin");
+			if (spinner) spinner.style.display = "none";
+		});
+
+		if (activeLaboratory) {
+			const messageElement = document.querySelector("#message-lab-" + CSS.escape(activeLaboratory));
+			if (messageElement) messageElement.textContent = message;
+		}
+		activeLaboratory = null;
+	}
+
+	const originalProcess = window.processGetReservationSuccess;
+	if (typeof originalProcess === "function") {
+		window.processGetReservationSuccess = function (response, laboratory, resource) {
+			if (["broken", "unavailable", "finished"].includes(response.status)) {
+				const message = response.message || (response.status === "finished"
+					? "La sesión terminó. Puedes volver a acceder."
+					: "No se pudo reservar el laboratorio. Puedes volver a intentarlo.");
+				activeLaboratory = laboratory;
+				releaseButtons(message);
+				return;
+			}
+			return originalProcess(response, laboratory, resource);
+		};
+	}
+
+	document.addEventListener("click", event => {
+		const target = event.target instanceof Element ? event.target : event.target.parentElement;
+		const button = target?.closest(".access-btn");
+		if (!button) return;
+		const laboratory = button.dataset.laboratory;
+		if (activeLaboratory === laboratory) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			return;
+		}
+		activeLaboratory = laboratory;
+	}, true);
+
+	$(document).ajaxError(function (event, xhr, settings) {
+		if (!settings.url || !settings.url.includes("reservations/")) return;
+		releaseButtons("No se pudo consultar la reserva. Comprueba la conexión e inténtalo de nuevo.");
+	});
+
+	$(document).ajaxSuccess(function (event, xhr, settings, response) {
+		if (!settings.url || !settings.url.includes("reservations/") || !response || response.success !== false) return;
+		releaseButtons(response.message || "No se pudo reservar. Puedes volver a intentarlo.");
+	});
+})();
+</script>
+{% endblock %}

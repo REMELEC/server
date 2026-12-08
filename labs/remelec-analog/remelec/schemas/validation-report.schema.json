@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/validation-report.schema.json",
+  "title": "Validation report: what the validator (T4.5) answers about a netlist, and about its mapping onto a station",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verdict",
+    "issues",
+    "validator_version",
+    "netlist_hash"
+  ],
+  "properties": {
+    "schema": {
+      "const": "remelec.validation/1"
+    },
+    "verdict": {
+      "enum": [
+        "ok",
+        "warnings",
+        "refused"
+      ],
+      "description": "refused: at least one error; the circuit is not applied. warnings: applied, with the warnings shown."
+    },
+    "validator_version": {
+      "type": "string"
+    },
+    "nets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "dc_v": {
+            "type": "number"
+          },
+          "bus": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "where"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z]+_[A-Z0-9_]+$"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "In the language of the request."
+          },
+          "hint": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "where": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What the web client highlights on the breadboard.",
+            "properties": {
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "pins": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{1,2}[0-9]{1,2}\\.[A-Za-z0-9+-]{1,4}$"
+                },
+                "description": "ref.pin, e.g. U1.OUT"
+              },
+              "nets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "header": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "wires": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Indexes in the wires of the breadboard document."
+              },
+              "instruments": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "psu",
+                    "afg",
+                    "ch1",
+                    "ch2",
+                    "ammeter"
+                  ]
+                }
+              }
+            }
+          },
+          "values": {
+            "type": "object",
+            "description": "Numbers behind the message, e.g. {\"current_ma\": 62.5, \"limit_ma\": 50}."
+          }
+        }
+      }
+    },
+    "netlist_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "mode": {
+      "enum": [
+        "real",
+        "sim"
+      ]
+    }
+  }
+}

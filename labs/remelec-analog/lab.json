@@ -1,0 +1,7 @@
+{
+  "name": "remelec-analog",
+  "description": "REMELEC analog electronics: breadboard web interface, validator, ngspice simulator and real stations",
+  "service": "remelec-lab",
+  "export_module": "remelec_lab.export",
+  "health": "/health"
+}

@@ -1,0 +1,5 @@
+<link rel="icon" type="image/png" sizes="256x256" href="{{ url_for('static', filename='remelec/logo/remelec-favicon.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='remelec/logo/remelec-favicon.png') }}">
+<meta name="theme-color" content="#0B2D52">
+<link rel="stylesheet" href="{{ url_for('static', filename='remelec/remelec-theme.css') }}">
+<script>document.title = {{ (config.get('INSTITUTION_NAME', 'REMELEC') ~ ' | Remote Electronics Laboratory')|tojson }};</script>

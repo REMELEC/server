@@ -1,0 +1,90 @@
+{
+  "schema": "remelec.breadboard/1",
+  "board": "remelec-bb30",
+  "label": "Inversor ×−10",
+  "parts": [
+    {
+      "ref": "U1",
+      "component": "U_TL071",
+      "legs": {
+        "IN-": "e16",
+        "IN+": "e17",
+        "V-": "e18",
+        "OUT": "f17",
+        "V+": "f16"
+      },
+      "rotation": 0
+    },
+    {
+      "ref": "R1",
+      "component": "R_1k",
+      "legs": {
+        "1": "a10",
+        "2": "a16"
+      },
+      "rotation": 0
+    },
+    {
+      "ref": "R2",
+      "component": "R_10k",
+      "legs": {
+        "1": "c16",
+        "2": "c22"
+      },
+      "rotation": 0
+    }
+  ],
+  "wires": [
+    {
+      "from": "d22",
+      "to": "g17",
+      "color": "green"
+    },
+    {
+      "from": "a17",
+      "to": "H.GND2",
+      "color": "black"
+    },
+    {
+      "from": "j16",
+      "to": "H.VA+",
+      "color": "red"
+    },
+    {
+      "from": "a18",
+      "to": "H.VA-",
+      "color": "blue"
+    },
+    {
+      "from": "H.AFG",
+      "to": "e10",
+      "color": "yellow"
+    },
+    {
+      "from": "H.CH1",
+      "to": "d10",
+      "color": "blue"
+    },
+    {
+      "from": "H.CH2",
+      "to": "h17",
+      "color": "green"
+    }
+  ],
+  "sources": {
+    "psu": {
+      "enabled": false
+    },
+    "afg": {
+      "enabled": true,
+      "waveform": "sine",
+      "frequency_hz": 1000,
+      "amplitude_vpp": 0.5,
+      "offset_v": 0.0
+    }
+  },
+  "ranges": {
+    "ch1": "high",
+    "ch2": "high"
+  }
+}

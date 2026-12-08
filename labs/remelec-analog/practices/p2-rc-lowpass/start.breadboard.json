@@ -1,0 +1,63 @@
+{
+  "schema": "remelec.breadboard/1",
+  "board": "remelec-bb30",
+  "label": "RC 1 kΩ / 100 nF",
+  "parts": [
+    {
+      "ref": "R1",
+      "component": "R_1k",
+      "legs": {
+        "1": "a5",
+        "2": "a9"
+      },
+      "rotation": 0
+    },
+    {
+      "ref": "C1",
+      "component": "C_100n",
+      "legs": {
+        "1": "c9",
+        "2": "c11"
+      },
+      "rotation": 0
+    }
+  ],
+  "wires": [
+    {
+      "from": "H.AFG",
+      "to": "e5",
+      "color": "yellow"
+    },
+    {
+      "from": "H.CH1",
+      "to": "d5",
+      "color": "blue"
+    },
+    {
+      "from": "H.CH2",
+      "to": "e9",
+      "color": "green"
+    },
+    {
+      "from": "e11",
+      "to": "H.GND1",
+      "color": "black"
+    }
+  ],
+  "sources": {
+    "psu": {
+      "enabled": false
+    },
+    "afg": {
+      "enabled": true,
+      "waveform": "sine",
+      "frequency_hz": 1591.5,
+      "amplitude_vpp": 2.0,
+      "offset_v": 0.0
+    }
+  },
+  "ranges": {
+    "ch1": "high",
+    "ch2": "high"
+  }
+}

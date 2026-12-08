@@ -1,0 +1,713 @@
+{
+  "api": 1,
+  "description": "Operations of a REMELEC station, API v1. Parameter rules use the format of server/adapter/stations.json; 'array', 'timeout_seconds', 'result' and 'experiments' are additions (T4.2 README, A1, A4, A9).",
+  "safe_operation": "system.safe",
+  "safe_parameters": {},
+  "safe_timeout_seconds": 5,
+  "experiments": {
+    "remelec-analog": [
+      "session.keepalive",
+      "station.state",
+      "circuit.apply",
+      "circuit.clear",
+      "psu.set",
+      "psu.off",
+      "psu.measure",
+      "afg.set",
+      "afg.off",
+      "channel.range",
+      "meter.voltage",
+      "meter.current",
+      "scope.capture"
+    ],
+    "remelec-maintenance": [
+      "session.keepalive",
+      "station.state",
+      "circuit.apply",
+      "circuit.clear",
+      "psu.set",
+      "psu.off",
+      "psu.measure",
+      "afg.set",
+      "afg.off",
+      "channel.range",
+      "meter.voltage",
+      "meter.current",
+      "scope.capture",
+      "system.scan",
+      "selftest.chain",
+      "selftest.paths"
+    ]
+  },
+  "operations": {
+    "system.safe": {
+      "description": "Safe state: every relay open, supply and generator off, both channels in the high range, ammeter in the high range. Unbinds the session. Only the adapter sends it (on_dispose).",
+      "parameters": {},
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "safe"
+        ],
+        "properties": {
+          "safe": {
+            "const": true
+          }
+        }
+      }
+    },
+    "session.keepalive": {
+      "description": "Keeps the session bound while the user is idle. The station goes to its safe state if its session sends nothing for 180 s.",
+      "parameters": {},
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lease_ms"
+        ],
+        "properties": {
+          "lease_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "circuit.apply": {
+      "description": "Replace the whole relay configuration (break before make, readback). The list is the complete circuit: relays not in it open. The server validator (T4.5) has checked it; the firmware checks its own rules again.",
+      "parameters": {
+        "connections": {
+          "type": "array",
+          "maxItems": 60,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-8]:(TCH1|TCH2|TIP|TIM|AFG_OUT|PSU_OUT|T1|T2|T3|T4):([1-9]|10)$"
+          }
+        }
+      },
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "closed",
+          "coils"
+        ],
+        "properties": {
+          "closed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Matrix relays now closed."
+          },
+          "coils": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "Energised coils, range relays included."
+          }
+        }
+      }
+    },
+    "circuit.clear": {
+      "description": "Open every matrix relay.",
+      "parameters": {},
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "closed",
+          "coils"
+        ],
+        "properties": {
+          "closed": {
+            "const": 0
+          },
+          "coils": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "psu.set": {
+      "description": "Programmable supply on (T3.5). The limit is written before the voltage. Trips on its own above 1.2 W in the pass element or after 1 s in current limit (event psu_trip).",
+      "parameters": {
+        "voltage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "current_limit_ma": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 150
+        }
+      },
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "voltage",
+          "current_limit_ma"
+        ],
+        "properties": {
+          "voltage": {
+            "type": "number"
+          },
+          "current_limit_ma": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "psu.off": {
+      "description": "Both supply setpoints to 0.",
+      "parameters": {},
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "on"
+        ],
+        "properties": {
+          "on": {
+            "const": false
+          }
+        }
+      }
+    },
+    "psu.measure": {
+      "description": "Last INA226 reading of the supply output.",
+      "parameters": {},
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "voltage",
+          "current_ma",
+          "limited",
+          "on"
+        ],
+        "properties": {
+          "voltage": {
+            "type": "number"
+          },
+          "current_ma": {
+            "type": "number"
+          },
+          "limited": {
+            "type": "boolean"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "afg.set": {
+      "description": "Function generator (T3.4). Square waves only up to the x2 range (10 Vpp). The result gives what the hardware will actually output.",
+      "parameters": {
+        "waveform": {
+          "type": "string",
+          "enum": [
+            "sine",
+            "triangle",
+            "square"
+          ]
+        },
+        "frequency_hz": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100000
+        },
+        "amplitude_vpp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "offset_v": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 5
+        }
+      },
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "frequency_hz",
+          "amplitude_vpp",
+          "offset_v",
+          "range"
+        ],
+        "properties": {
+          "frequency_hz": {
+            "type": "number"
+          },
+          "amplitude_vpp": {
+            "type": "number"
+          },
+          "offset_v": {
+            "type": "number"
+          },
+          "range": {
+            "enum": [
+              "x2",
+              "x17"
+            ]
+          }
+        }
+      }
+    },
+    "afg.off": {
+      "description": "DDS in reset, amplitude and offset to 0.",
+      "parameters": {},
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "on"
+        ],
+        "properties": {
+          "on": {
+            "const": false
+          }
+        }
+      }
+    },
+    "channel.range": {
+      "description": "Front-end range of an oscilloscope / voltmeter channel (T3.2): high = +-12.5 V, low = +-1.25 V. Shared by the oscilloscope and the voltmeter.",
+      "parameters": {
+        "channel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "range": {
+          "type": "string",
+          "enum": [
+            "high",
+            "low"
+          ]
+        }
+      },
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "channel",
+          "range",
+          "full_scale_v"
+        ],
+        "properties": {
+          "channel": {
+            "type": "integer"
+          },
+          "range": {
+            "enum": [
+              "high",
+              "low"
+            ]
+          },
+          "full_scale_v": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "meter.voltage": {
+      "description": "Voltmeter reading of a channel against ground (oscilloscope channel read by the STM32 ADC with oversampling, averaged over whole 20 ms periods for 50/60 Hz rejection), in the range set by channel.range.",
+      "parameters": {
+        "channel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      },
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "channel",
+          "voltage",
+          "range",
+          "overload"
+        ],
+        "properties": {
+          "channel": {
+            "type": "integer"
+          },
+          "voltage": {
+            "type": "number"
+          },
+          "range": {
+            "enum": [
+              "high",
+              "low"
+            ]
+          },
+          "overload": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "meter.current": {
+      "description": "Ammeter reading between TIP and TIM (T3.3). auto: low range (10.1 ohm) up to about 10 mA, high (0.1 ohm) above.",
+      "parameters": {
+        "range": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "low",
+            "high"
+          ]
+        }
+      },
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "current_ma",
+          "range",
+          "overload"
+        ],
+        "properties": {
+          "current_ma": {
+            "type": "number"
+          },
+          "range": {
+            "enum": [
+              "low",
+              "high"
+            ]
+          },
+          "overload": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "scope.capture": {
+      "description": "Capture both channels at once (T3.2). The samples arrive as telemetry scope_chunk messages before the result; the result describes how to convert them. trigger_channel 0 = no trigger.",
+      "parameters": {
+        "sample_rate": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3777777
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 8192
+        },
+        "trigger_channel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "trigger_level_v": {
+          "type": "number",
+          "minimum": -12.5,
+          "maximum": 12.5
+        },
+        "trigger_edge": {
+          "type": "string",
+          "enum": [
+            "rising",
+            "falling"
+          ]
+        },
+        "pretrigger": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8191
+        }
+      },
+      "timeout_seconds": 15,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capture_id",
+          "sample_rate",
+          "samples",
+          "chunks",
+          "trigger_index",
+          "range",
+          "volts_per_code",
+          "offset_v"
+        ],
+        "properties": {
+          "capture_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sample_rate": {
+            "type": "integer",
+            "description": "Actual rate: 170 MHz / N."
+          },
+          "samples": {
+            "type": "integer"
+          },
+          "chunks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "trigger_index": {
+            "type": "integer",
+            "minimum": -1,
+            "description": "-1: no crossing found, or no trigger."
+          },
+          "range": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "high",
+                "low"
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "volts_per_code": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "offset_v": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "V = code x volts_per_code + offset_v, per channel, calibration included."
+          }
+        }
+      }
+    },
+    "system.scan": {
+      "description": "Find the boards, open every relay, enable the outputs. Recovers a station in fault after maintenance.",
+      "parameters": {},
+      "timeout_seconds": 10,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stack",
+          "relay_outputs"
+        ],
+        "properties": {
+          "stack": {
+            "type": "array",
+            "minItems": 9,
+            "maxItems": 9,
+            "items": {
+              "enum": [
+                "ok",
+                "absent",
+                "mismatch"
+              ]
+            }
+          },
+          "relay_outputs": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "selftest.chain": {
+      "description": "Readback of every relay chain with the outputs disabled (same as system.scan).",
+      "parameters": {},
+      "timeout_seconds": 10,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stack",
+          "relay_outputs"
+        ],
+        "properties": {
+          "stack": {
+            "type": "array",
+            "minItems": 9,
+            "maxItems": 9,
+            "items": {
+              "enum": [
+                "ok",
+                "absent",
+                "mismatch"
+              ]
+            }
+          },
+          "relay_outputs": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "selftest.paths": {
+      "description": "Every relay through the supply (2 V, 5 mA) and the voltmeter. The server interprets failures against the components it knows.",
+      "parameters": {},
+      "timeout_seconds": 120,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "paths",
+          "failed",
+          "failures"
+        ],
+        "properties": {
+          "paths": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "failures": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "voltage"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "voltage": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "station.state": {
+      "description": "Read-only: the connections, sources and ranges in effect on the station. Lets the laboratory application reconcile after a restart and the staff page show what is really applied (T4.3, F11).",
+      "parameters": {},
+      "timeout_seconds": 5,
+      "result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "connections",
+          "psu",
+          "afg",
+          "ranges"
+        ],
+        "properties": {
+          "connections": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-8]:(TCH1|TCH2|TIP|TIM|AFG_OUT|PSU_OUT|T1|T2|T3|T4):([1-9]|10)$"
+            }
+          },
+          "psu": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "on"
+            ],
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "voltage": {
+                "type": "number"
+              },
+              "current_limit_ma": {
+                "type": "number"
+              }
+            }
+          },
+          "afg": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "on"
+            ],
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "waveform": {
+                "enum": [
+                  "sine",
+                  "triangle",
+                  "square"
+                ]
+              },
+              "frequency_hz": {
+                "type": "number"
+              },
+              "amplitude_vpp": {
+                "type": "number"
+              },
+              "offset_v": {
+                "type": "number"
+              }
+            }
+          },
+          "ranges": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ch1",
+              "ch2",
+              "ammeter"
+            ],
+            "properties": {
+              "ch1": {
+                "enum": [
+                  "high",
+                  "low"
+                ]
+              },
+              "ch2": {
+                "enum": [
+                  "high",
+                  "low"
+                ]
+              },
+              "ammeter": {
+                "enum": [
+                  "auto",
+                  "low",
+                  "high"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

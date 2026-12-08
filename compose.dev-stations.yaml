@@ -1,0 +1,15 @@
+# DEVELOPMENT ONLY (T4.2 Security, B6): a plain MQTT listener for the NUCLEO bring-up (firmware built with
+# REMELEC_TLS_PLAIN, NET:SEC plain). Never in production. On top of compose.hardware.yaml:
+#   docker compose -f compose.yaml -f compose.production.yaml -f compose.hardware.yaml -f compose.dev-stations.yaml up -d
+services:
+  mqtt-broker:
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./broker/dev-plain.conf:/mosquitto/config/conf.d/dev-plain.conf:ro
+    secrets:
+      - mqtt_station_passwords
+
+secrets:
+  mqtt_station_passwords:
+    file: ./secrets/mqtt/stations.passwd

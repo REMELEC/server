@@ -1,0 +1,188 @@
+x-lde-environment: &lde-environment
+  LABDISCOVERYENGINE_DIRECTORY: /data/deployment
+  REDIS_URL: redis://redis:6379/0
+  SQLALCHEMY_DATABASE_URI: "mysql+pymysql://${SQL_DB_USER:-lde}:${SQL_DB_PASSWORD:?Set SQL_DB_PASSWORD in .env}@mariadb:3306/${SQL_DB_NAME:-lde}"
+  MONGO_URI: "mongodb://${MONGO_APP_USERNAME:-remelec_app}:${MONGO_APP_PASSWORD:?Set MONGO_APP_PASSWORD in .env}@mongo:27017/lde?authSource=lde"
+
+services:
+  redis:
+    security_opt: ["no-new-privileges:true"]     # O6 (the image starts as root and drops to its own user)
+    image: redis:7.2-alpine
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mariadb:
+    security_opt: ["no-new-privileges:true"]     # O6 (the image starts as root and drops to its own user)
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: ${SQL_DB_NAME:-lde}
+      MARIADB_USER: ${SQL_DB_USER:-lde}
+      MARIADB_PASSWORD: ${SQL_DB_PASSWORD:?Set SQL_DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${SQL_ROOT_PASSWORD:?Set SQL_ROOT_PASSWORD in .env}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  mongo:
+    security_opt: ["no-new-privileges:true"]     # O6 (the image starts as root and drops to its own user)
+    image: mongo:7.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-remelec_root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+      MONGO_INITDB_DATABASE: lde
+      MONGO_APP_USERNAME: ${MONGO_APP_USERNAME:-remelec_app}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Set MONGO_APP_PASSWORD in .env}
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo-init/01-create-lde-user.js:/docker-entrypoint-initdb.d/01-create-lde-user.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  remelec-lab:
+    # O6: read-only file system, no Linux capabilities, no privilege gain
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    build:
+      context: .
+      dockerfile: labs/remelec-analog/Dockerfile
+    environment:
+      REMELEC_LAB_SECRET_KEY: ${REMELEC_LAB_SECRET_KEY:?Set REMELEC_LAB_SECRET_KEY in .env}
+      REMELEC_LAB_USERNAME: ${REMELEC_LAB_USERNAME:-remelec_lab}
+      REMELEC_LAB_PASSWORD: ${REMELEC_LAB_PASSWORD:?Set REMELEC_LAB_PASSWORD in .env}
+      REMELEC_LAB_PUBLIC_URL: "${REMELEC_LAB_PUBLIC_URL:-http://127.0.0.1:5002}"
+      REMELEC_LAB_REDIS_URL: redis://redis:6379/1
+      REMELEC_MONGO_URI: "mongodb://${MONGO_APP_USERNAME:-remelec_app}:${MONGO_APP_PASSWORD:?Set MONGO_APP_PASSWORD in .env}@mongo:27017/lde?authSource=lde"
+      REMELEC_LOG_KEY: ${REMELEC_LOG_KEY:?Set REMELEC_LOG_KEY in .env}
+      REMELEC_STAFF_PASSWORD: ${REMELEC_STAFF_PASSWORD:?Set REMELEC_STAFF_PASSWORD in .env}
+    volumes:
+      - remelec_lab_static:/srv/static        # published at start-up; Caddy serves /lab/static/* from it
+    ports:
+      - "127.0.0.1:5002:5000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2).read()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  lde-init:
+    # O6: no Linux capabilities, no privilege gain. Not read-only: LDE (webassets) builds its CSS and JS bundles
+    # inside site-packages on the first request
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    build: .
+    command: ["init"]
+    environment:
+      <<: *lde-environment
+      LDE_ADMIN_PASSWORD: ${LDE_ADMIN_PASSWORD:?Set LDE_ADMIN_PASSWORD in .env}
+    volumes:
+      - lde_data:/data
+      - ./lde-config:/opt/remelec/lde-config:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      remelec-lab:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    # O6: no Linux capabilities, no privilege gain. Not read-only: LDE (webassets) builds its CSS and JS bundles
+    # inside site-packages on the first request
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    build: .
+    command: ["web"]
+    environment:
+      <<: *lde-environment
+    ports:
+      - "127.0.0.1:${LDE_PORT:-8080}:8080"
+    volumes:
+      - lde_data:/data
+      - ./lde-config:/opt/remelec/lde-config:ro
+    depends_on:
+      lde-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      remelec-lab:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    # O6: no Linux capabilities, no privilege gain. Not read-only: LDE (webassets) builds its CSS and JS bundles
+    # inside site-packages on the first request
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    build: .
+    command: ["worker"]
+    environment:
+      <<: *lde-environment
+    volumes:
+      - lde_data:/data
+      - ./lde-config:/opt/remelec/lde-config:ro
+    depends_on:
+      lde-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mariadb:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      remelec-lab:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  remelec_lab_static:
+  lde_data:
+  redis_data:
+  mariadb_data:
+  mongo_data:

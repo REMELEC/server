@@ -1,0 +1,162 @@
+services:
+  mqtt-broker:
+    # O6: read-only; the entrypoint copies the station credentials, as root, into a tmpfs owned by mosquitto, which
+    # then runs as its own user. Only the capabilities that needs.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /mosquitto/secrets:mode=0700
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+    build:
+      context: .
+      dockerfile: broker/Dockerfile
+    ports:
+      # stations: TLS-PSK on 8884 (T4.2 Security, B5); stations in certificate mode on 8883 (mTLS, F18), the
+      # listener the adapter also uses inside Docker. STATION_LISTEN_IP: the address the stations reach (0.0.0.0
+      # for every interface on the production server). No plain listener here (B6): compose.dev-stations.yaml.
+      - "${STATION_LISTEN_IP:-127.0.0.1}:8884:8884"
+      - "${STATION_LISTEN_IP:-127.0.0.1}:8883:8883"
+    volumes:
+      - mqtt_data:/mosquitto/data
+    secrets:
+      - mqtt_client_ca
+      - mqtt_broker_cert
+      - mqtt_broker_key
+      - mqtt_station_psk
+      - mqtt_client_crl
+    networks:
+      - default
+    restart: unless-stopped
+
+  remelec-adapter:
+    # O6: read-only file system, no Linux capabilities, no privilege gain
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    build:
+      context: .
+      dockerfile: adapter/Dockerfile
+    environment:
+      REDIS_URL: redis://redis:6379/2
+      MQTT_HOST: mqtt-broker
+      MQTT_PORT: "8883"
+      MQTT_CA_FILE: /run/secrets/mqtt_server_ca
+      MQTT_CERT_FILE: /run/secrets/adapter_client_cert
+      MQTT_KEY_FILE: /run/secrets/adapter_client_key
+      ADAPTER_TOKEN_FILE: /run/secrets/adapter_token
+      ADAPTER_ADMIN_TOKEN_FILE: /run/secrets/adapter_admin_token
+      STATION_KEYS_FILE: /run/secrets/station_keys
+      # O4: alerts by email (adapter/alerts.py); off while ALERT_SMTP_HOST or ALERT_TO is empty. For a password,
+      # add a secret and set ALERT_SMTP_PASSWORD_FILE=/run/secrets/<its name>.
+      ALERT_SMTP_HOST: ${ALERT_SMTP_HOST:-}
+      ALERT_SMTP_PORT: ${ALERT_SMTP_PORT:-587}
+      ALERT_SMTP_USER: ${ALERT_SMTP_USER:-}
+      ALERT_SMTP_PASSWORD_FILE: ${ALERT_SMTP_PASSWORD_FILE:-}
+      ALERT_FROM: ${ALERT_FROM:-remelec@localhost}
+      ALERT_TO: ${ALERT_TO:-}
+      STATIONS_DIR: /etc/remelec/stations.d
+    volumes:
+      # one file per experiment, written by scripts/sync-labs.sh --hardware
+      - ./adapter/stations.d:/etc/remelec/stations.d:ro
+    secrets:
+      - adapter_token
+      - adapter_admin_token
+      - station_keys
+      - mqtt_server_ca
+      - adapter_client_cert
+      - adapter_client_key
+    networks:
+      - default
+      - adapter_api
+    depends_on:
+      redis:
+        condition: service_healthy
+      mqtt-broker:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health', timeout=2).read()"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
+    restart: unless-stopped
+
+  # Simulated station (TLS-PSK, like the firmware) of the remelec-analog experiment:
+  #   docker compose ... --profile station-sim up -d
+  station-sim:
+    profiles: ["station-sim"]
+    # O6: read-only file system, no Linux capabilities, no privilege gain (root only for its
+    # root-owned /data volume, without any capability)
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    build:
+      context: .
+      dockerfile: labs/remelec-analog/tools/station-sim.Dockerfile
+    command: ["--host", "mqtt-broker", "--port", "8884", "--tls", "psk", "--station-id", "station-001",
+              "--keys", "/run/secrets/station_keys", "--state", "/data/station-001.boot"]
+    volumes:
+      - station_sim_data:/data
+    secrets:
+      - station_keys
+    networks:
+      - default
+    depends_on:
+      mqtt-broker:
+        condition: service_started
+    restart: unless-stopped
+
+  remelec-lab:
+    environment:
+      REMELEC_HARDWARE_ENABLED: "true"
+      REMELEC_ADAPTER_URL: http://remelec-adapter:8081
+      REMELEC_ADAPTER_TOKEN_FILE: /run/secrets/adapter_token
+      REMELEC_ADAPTER_ADMIN_TOKEN_FILE: /run/secrets/adapter_admin_token
+    secrets:
+      - adapter_token
+      - adapter_admin_token
+    networks:
+      - default
+      - adapter_api
+    depends_on:
+      remelec-adapter:
+        condition: service_healthy
+
+
+secrets:
+  adapter_token:
+    file: ./secrets/adapter_token.txt
+  adapter_admin_token:
+    file: ./secrets/adapter_admin_token.txt
+  station_keys:
+    file: ./secrets/station_keys.json
+  mqtt_station_psk:
+    file: ./secrets/mqtt/stations.psk
+  mqtt_client_crl:
+    file: ./secrets/mqtt/client-ca.crl
+  mqtt_client_ca:
+    file: ./secrets/mqtt/client-ca.crt
+  mqtt_server_ca:
+    file: ./secrets/mqtt/server-ca.crt
+  mqtt_broker_cert:
+    file: ./secrets/mqtt/broker.crt
+  mqtt_broker_key:
+    file: ./secrets/mqtt/broker.key
+  adapter_client_cert:
+    file: ./secrets/mqtt/remelec-adapter.crt
+  adapter_client_key:
+    file: ./secrets/mqtt/remelec-adapter.key
+
+volumes:
+  mqtt_data:
+  station_sim_data:
+
+networks:
+  adapter_api:
+    internal: true

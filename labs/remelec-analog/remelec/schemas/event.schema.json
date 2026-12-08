@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/event.schema.json",
+  "title": "Event: station -> server, topic remelec/v1/stations/{station_id}/events",
+  "description": "QoS 1, never retained. Something the station did on its own, or a change of state worth auditing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_type",
+    "station_id",
+    "boot",
+    "msg",
+    "event_id",
+    "uptime_ms",
+    "severity",
+    "type",
+    "message"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "message_type": {
+      "const": "event"
+    },
+    "station_id": {
+      "$ref": "common.schema.json#/$defs/station_id"
+    },
+    "boot": {
+      "$ref": "common.schema.json#/$defs/boot"
+    },
+    "msg": {
+      "$ref": "common.schema.json#/$defs/msg"
+    },
+    "event_id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Counter since start-up; a gap means events were lost."
+    },
+    "uptime_ms": {
+      "$ref": "common.schema.json#/$defs/uptime_ms"
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "warning",
+        "critical"
+      ]
+    },
+    "type": {
+      "enum": [
+        "boot",
+        "scan",
+        "relay_fault",
+        "psu_trip",
+        "session_bound",
+        "session_released",
+        "session_lost",
+        "connection_lost",
+        "idle_timeout",
+        "safe_state",
+        "command_rejected"
+      ]
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/session_id"
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "detail": {
+      "type": "object"
+    }
+  }
+}

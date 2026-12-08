@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/status.schema.json",
+  "title": "Status: station -> server, topic remelec/v1/stations/{station_id}/status",
+  "description": "QoS 1, retained. Published on connection, on every change of state and at least every 30 s. The Last Will is the same message with state = offline, retained.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "message_type",
+    "station_id",
+    "boot",
+    "msg",
+    "state",
+    "uptime_ms"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "message_type": {
+      "const": "status"
+    },
+    "station_id": {
+      "$ref": "common.schema.json#/$defs/station_id"
+    },
+    "boot": {
+      "$ref": "common.schema.json#/$defs/boot"
+    },
+    "msg": {
+      "$ref": "common.schema.json#/$defs/msg"
+    },
+    "state": {
+      "enum": [
+        "ready",
+        "busy",
+        "fault",
+        "offline"
+      ],
+      "description": "ready: connected, in its safe state, no session bound: can be allocated. busy: a session is bound, or a self-test runs. fault: the relay outputs are disabled or ACQ / GEN do not answer: needs system.scan from maintenance. offline: Last Will."
+    },
+    "uptime_ms": {
+      "$ref": "common.schema.json#/$defs/uptime_ms"
+    },
+    "firmware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "target"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "target": {
+          "type": "string"
+        },
+        "api": {
+          "const": 1
+        },
+        "security": {
+          "enum": [
+            "psk",
+            "cert",
+            "plain"
+          ],
+          "description": "F20: transport between the station and the broker (T4.2 Security)."
+        },
+        "key_source": {
+          "enum": [
+            "secure_element",
+            "flash"
+          ],
+          "description": "F20: where K came from at start-up."
+        }
+      }
+    },
+    "session": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "session_id",
+            "fencing_token"
+          ],
+          "properties": {
+            "session_id": {
+              "$ref": "common.schema.json#/$defs/session_id"
+            },
+            "fencing_token": {
+              "$ref": "common.schema.json#/$defs/fencing_token"
+            }
+          }
+        }
+      ]
+    },
+    "stack": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "description": "Readback of positions 0-8 at the last scan.",
+      "items": {
+        "enum": [
+          "ok",
+          "absent",
+          "mismatch"
+        ]
+      }
+    },
+    "relay_outputs": {
+      "type": "boolean"
+    },
+    "psu_on": {
+      "type": "boolean"
+    },
+    "afg_on": {
+      "type": "boolean"
+    },
+    "last_event": {
+      "type": "string",
+      "maxLength": 96
+    },
+    "psu_trips": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Supply trips since start-up (F13)."
+    },
+    "relay_faults": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Relay faults since start-up (F13)."
+    },
+    "relay_fault_age_s": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Seconds since the last relay fault, null if none (F13)."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "offline"
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "firmware",
+          "session",
+          "stack",
+          "relay_outputs",
+          "psu_on",
+          "afg_on"
+        ]
+      }
+    }
+  ]
+}

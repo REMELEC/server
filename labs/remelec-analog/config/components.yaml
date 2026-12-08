@@ -1,0 +1,303 @@
+# REMELEC component library (remelec.components/1). Every part a C10 board can carry.
+# Checked at start-up against server/remelec/schemas/components.schema.json.
+schema: remelec.components/1
+components:
+  R_100:
+    type: resistor
+    label: 100 Ω
+    pins:
+    - '1'
+    - '2'
+    value: 100
+    tolerance: 0.01
+    ratings:
+      power_w: 0.25
+    spice:
+      kind: R
+    breadboard:
+      package: axial
+      legs:
+      - '1'
+      - '2'
+      span: 4
+  R_1k:
+    type: resistor
+    label: 1 kΩ
+    pins:
+    - '1'
+    - '2'
+    value: 1000
+    tolerance: 0.01
+    ratings:
+      power_w: 0.25
+    spice:
+      kind: R
+    breadboard:
+      package: axial
+      legs:
+      - '1'
+      - '2'
+      span: 4
+  R_10k:
+    type: resistor
+    label: 10 kΩ
+    pins:
+    - '1'
+    - '2'
+    value: 10000
+    tolerance: 0.01
+    ratings:
+      power_w: 0.25
+    spice:
+      kind: R
+    breadboard:
+      package: axial
+      legs:
+      - '1'
+      - '2'
+      span: 4
+  R_100k:
+    type: resistor
+    label: 100 kΩ
+    pins:
+    - '1'
+    - '2'
+    value: 100000
+    tolerance: 0.01
+    ratings:
+      power_w: 0.25
+    spice:
+      kind: R
+    breadboard:
+      package: axial
+      legs:
+      - '1'
+      - '2'
+      span: 4
+  C_100n:
+    type: capacitor
+    label: 100 nF
+    pins:
+    - '1'
+    - '2'
+    value: 1.0e-07
+    tolerance: 0.1
+    polarized: false
+    ratings:
+      voltage_v: 50
+    spice:
+      kind: C
+    breadboard:
+      package: radial
+      legs:
+      - '1'
+      - '2'
+  C_10u_E:
+    type: capacitor
+    label: 10 µF electrolytic
+    pins:
+    - +
+    - '-'
+    value: 1.0e-05
+    tolerance: 0.2
+    polarized: true
+    ratings:
+      voltage_v: 25
+    spice:
+      kind: C
+    breadboard:
+      package: radial
+      legs:
+      - +
+      - '-'
+  D_1N4148:
+    type: diode
+    label: 1N4148
+    part: 1N4148
+    pins:
+    - A
+    - K
+    ratings:
+      current_a: 0.2
+      reverse_voltage_v: 75
+    spice:
+      kind: D
+      model: D1N4148
+    breadboard:
+      package: axial
+      legs:
+      - A
+      - K
+      span: 4
+  LED_RED:
+    type: led
+    label: Red LED
+    pins:
+    - A
+    - K
+    ratings:
+      current_a: 0.02
+      reverse_voltage_v: 5
+    spice:
+      kind: D
+      model: LED_RED
+    breadboard:
+      package: led
+      legs:
+      - A
+      - K
+  DZ_5V1:
+    type: zener
+    label: Zener 5.1 V
+    part: BZX55C5V1
+    pins:
+    - A
+    - K
+    ratings:
+      current_a: 0.07
+      reverse_voltage_v: 5.1
+      power_w: 0.5
+    spice:
+      kind: D
+      model: BZX55C5V1
+    breadboard:
+      package: axial
+      legs:
+      - A
+      - K
+      span: 4
+  Q_BC547B:
+    type: bjt
+    label: BC547B (NPN)
+    part: BC547B
+    polarity: npn
+    pins:
+    - C
+    - B
+    - E
+    ratings:
+      current_a: 0.1
+      vce_v: 45
+      power_w: 0.5
+    spice:
+      kind: Q
+      model: BC547B
+      pin_order:
+      - C
+      - B
+      - E
+    breadboard:
+      package: to92
+      legs:
+      - C
+      - B
+      - E
+  Q_BC557B:
+    type: bjt
+    label: BC557B (PNP)
+    part: BC557B
+    polarity: pnp
+    pins:
+    - C
+    - B
+    - E
+    ratings:
+      current_a: 0.1
+      vce_v: 45
+      power_w: 0.5
+    spice:
+      kind: Q
+      model: BC557B
+      pin_order:
+      - C
+      - B
+      - E
+    breadboard:
+      package: to92
+      legs:
+      - C
+      - B
+      - E
+  U_TL071:
+    type: opamp
+    label: TL071
+    part: TL071
+    pins:
+    - IN-
+    - IN+
+    - OUT
+    - V+
+    - V-
+    ratings:
+      output_current_a: 0.01
+    spice:
+      kind: X
+      model: OPAMP_GENERIC
+      pin_order:
+      - IN+
+      - IN-
+      - V+
+      - V-
+      - OUT
+    breadboard:
+      package: dip8
+      legs:
+      - null
+      - IN-
+      - IN+
+      - V-
+      - null
+      - OUT
+      - V+
+      - null
+  U_UA741:
+    type: opamp
+    label: µA741
+    part: UA741
+    pins:
+    - IN-
+    - IN+
+    - OUT
+    - V+
+    - V-
+    ratings:
+      output_current_a: 0.01
+    spice:
+      kind: X
+      model: OPAMP_GENERIC
+      pin_order:
+      - IN+
+      - IN-
+      - V+
+      - V-
+      - OUT
+    breadboard:
+      package: dip8
+      legs:
+      - null
+      - IN-
+      - IN+
+      - V-
+      - null
+      - OUT
+      - V+
+      - null
+  RV_10k:
+    type: potentiometer
+    label: 10 kΩ potentiometer
+    pins:
+    - '1'
+    - W
+    - '2'
+    value: 10000
+    ratings:
+      power_w: 0.1
+    spice:
+      kind: X
+      model: POT
+    breadboard:
+      package: trimmer
+      legs:
+      - '1'
+      - W
+      - '2'

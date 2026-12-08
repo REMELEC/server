@@ -1,0 +1,13 @@
+pattern write remelec/v1/stations/%u/status
+pattern write remelec/v1/stations/%u/telemetry
+pattern write remelec/v1/stations/%u/events
+pattern write remelec/v1/stations/%u/results
+pattern read remelec/v1/stations/%u/commands
+
+user remelec-adapter
+topic read remelec/v1/stations/+/status
+topic read remelec/v1/stations/+/telemetry
+topic read remelec/v1/stations/+/events
+topic read remelec/v1/stations/+/results
+topic write remelec/v1/stations/+/commands
+topic read $SYS/broker/log/#

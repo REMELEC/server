@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/station-plan.schema.json",
+  "title": "Station plan: a netlist mapped onto one station",
+  "description": "Output of the mapper (T4.5): which inventory element plays each part, which bus carries each net, and the resulting relay connections, plus the settings. What the laboratory application sends to the station (circuit.apply and the source commands); kept in the experiment log.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "station_id",
+    "inventory_version",
+    "netlist_hash",
+    "buses",
+    "elements",
+    "connections",
+    "sources"
+  ],
+  "properties": {
+    "schema": {
+      "const": "remelec.station-plan/1"
+    },
+    "station_id": {
+      "$ref": "common.schema.json#/$defs/station_id"
+    },
+    "inventory_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "netlist_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "buses": {
+      "type": "object",
+      "description": "Net id -> bus. GND goes to the ground bus of the inventory; VA+ and VA- have no bus (hard-wired to the op amp pins).",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10
+      }
+    },
+    "elements": {
+      "type": "object",
+      "description": "Part ref -> inventory element that plays it: position and slot (0 or 1 for variant P elements, op_amp for variant A).",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "position",
+          "slot"
+        ],
+        "properties": {
+          "position": {
+            "type": "string",
+            "pattern": "^[2-8]$"
+          },
+          "slot": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "const": "op_amp"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "connections": {
+      "type": "array",
+      "maxItems": 60,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/connection"
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "psu",
+        "afg"
+      ],
+      "properties": {
+        "psu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "voltage": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 12
+            },
+            "current_limit_ma": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 150
+            }
+          },
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "voltage",
+              "current_limit_ma"
+            ]
+          }
+        },
+        "afg": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "waveform": {
+              "enum": [
+                "sine",
+                "triangle",
+                "square"
+              ]
+            },
+            "frequency_hz": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100000
+            },
+            "amplitude_vpp": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "offset_v": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 5
+            }
+          },
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "waveform",
+              "frequency_hz",
+              "amplitude_vpp",
+              "offset_v"
+            ]
+          }
+        }
+      }
+    },
+    "ranges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ch1": {
+          "enum": [
+            "high",
+            "low"
+          ]
+        },
+        "ch2": {
+          "enum": [
+            "high",
+            "low"
+          ]
+        },
+        "ammeter": {
+          "enum": [
+            "auto",
+            "low",
+            "high"
+          ]
+        }
+      }
+    }
+  }
+}

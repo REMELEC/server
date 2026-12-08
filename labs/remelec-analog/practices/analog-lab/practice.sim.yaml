@@ -1,0 +1,26 @@
+# Analog Electronics Lab, simulator: every part of the library (remelec.practice/1)
+schema: remelec.practice/1
+id: analog-lab-sim
+lde_laboratory: remelec-analog-sim
+mode: sim
+title:
+  es: Laboratorio de Electrónica Analógica · Simulador
+  en: Analog Electronics Lab · Simulator
+summary:
+  es: Monta cualquier circuito con todos los componentes de la biblioteca y mídelo con los instrumentos simulados, sin esperas.
+  en: Build any circuit with every part of the library and measure it with the simulated instruments, without queueing.
+guide:
+  es: guide.es.md
+  en: guide.en.md
+instruments:
+- psu
+- afg
+- voltmeter
+- ammeter
+- scope
+guides:
+- p1-ohm
+- p2-rc-lowpass
+- p3-inverting-amp
+on_simulation_failure: refuse
+max_time_s: 7200

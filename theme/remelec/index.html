@@ -1,0 +1,85 @@
+{% extends "default/index.html" %}
+
+{% block head %}{{ super() }}{% include "remelec/_head.html" %}{% endblock %}
+{% block header %}{% include "remelec/_header.html" %}{% endblock %}
+{% block container %}
+<section class="remelec-home">
+	<div class="remelec-home-copy">
+		<p class="remelec-home-eyebrow">Remote Electronics Laboratory</p>
+		<h1>{{ config.get('INSTITUTION_NAME', 'REMELEC') }}</h1>
+		<p class="remelec-home-description">{{ config.get('INSTITUTION_DESCRIPTION', '') }}</p>
+		<div class="remelec-home-actions">
+			<a class="btn btn-primary" href="{{ url_for('login.login') }}">{{ gettext("Sign in") }}</a>
+			{% if config.get('DEFAULT_LAB_VISIBILITY') == 'public' %}
+				<a class="btn btn-outline-light" href="{{ url_for('public.index') }}">{{ gettext("Published Laboratories List") }}</a>
+			{% endif %}
+		</div>
+		<p class="remelec-home-motto">Learn <span>&middot;</span> Experiment <span>&middot;</span> Share</p>
+	</div>
+	<img class="remelec-home-mark" src="{{ url_for('static', filename='remelec/logo/remelec-mark-dark.png') }}" alt="">
+</section>
+
+<section class="remelec-pillars" aria-label="REMELEC">
+	<div>
+		<img src="{{ url_for('static', filename='remelec/icons/remote.png') }}" alt="">
+		<span>Remote access</span>
+	</div>
+	<div>
+		<img src="{{ url_for('static', filename='remelec/icons/modular.png') }}" alt="">
+		<span>Modular hardware</span>
+	</div>
+	<div>
+		<img src="{{ url_for('static', filename='remelec/icons/education.png') }}" alt="">
+		<span>Open education</span>
+	</div>
+	<div>
+		<img src="{{ url_for('static', filename='remelec/icons/open.png') }}" alt="">
+		<span>Open source</span>
+	</div>
+</section>
+
+{% set catalog = config.get('LDE_CONFIG') %}
+{% set all_labs = catalog.laboratories.values()|sort(attribute='display_name') if catalog else [] %}
+{% set simulated_labs = all_labs|selectattr('category', 'equalto', 'Simulados')|list %}
+{% set real_labs = all_labs|selectattr('category', 'equalto', 'Reales')|list %}
+{% set other_labs = all_labs|rejectattr('category', 'equalto', 'Simulados')|rejectattr('category', 'equalto', 'Reales')|list %}
+
+<section class="remelec-catalog" aria-labelledby="catalog-title">
+	<div class="remelec-catalog-heading">
+		<div>
+			<p class="remelec-home-eyebrow">Catálogo de laboratorios</p>
+			<h2 id="catalog-title">Experimentos disponibles</h2>
+		</div>
+		<span class="remelec-catalog-count">{{ all_labs|length }} laboratorios</span>
+	</div>
+
+	{% if not all_labs %}
+		<p class="remelec-empty-catalog">Todavía no hay laboratorios configurados.</p>
+	{% endif %}
+
+	{% for section_title, section_labs in [('Virtuales / simulados', simulated_labs), ('Reales', real_labs), ('Otros', other_labs)] %}
+		{% if section_labs %}
+			<section class="remelec-lab-group" aria-label="{{ section_title }}">
+				<h3>{{ section_title }}</h3>
+				<div class="remelec-lab-grid">
+					{% for lab in section_labs %}
+						<article class="remelec-lab-item">
+							{% if lab.image %}<img class="remelec-lab-icon" src="{{ lab.image }}" alt="" loading="lazy">{% endif %}
+							<div class="remelec-lab-copy">
+								<h4>{{ lab.display_name }}</h4>
+								{% if lab.description %}<p>{{ lab.description }}</p>{% endif %}
+								{% if username is defined and username %}
+									<a href="{{ url_for('user.index') }}#lab-{{ lab.identifier }}">Ir al laboratorio</a>
+								{% else %}
+									<a href="{{ url_for('login.login') }}">Iniciar sesión para acceder</a>
+								{% endif %}
+							</div>
+						</article>
+					{% endfor %}
+				</div>
+			</section>
+		{% endif %}
+	{% endfor %}
+</section>
+{% endblock %}
+{% block footer %}{% include "remelec/_footer.html" %}{% endblock %}

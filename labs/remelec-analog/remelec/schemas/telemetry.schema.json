@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://telmomm.github.io/REMELEC/api/v1/telemetry.schema.json",
+  "title": "Telemetry: station -> server, topic remelec/v1/stations/{station_id}/telemetry",
+  "description": "Measurements that do not fit in a result or arrive on their own. scope_chunk: QoS 1 (every chunk is needed). psu: QoS 0, 1 Hz while the supply is on.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "message_type",
+    "station_id",
+    "boot",
+    "msg",
+    "kind",
+    "uptime_ms"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "message_type": {
+      "const": "telemetry"
+    },
+    "station_id": {
+      "$ref": "common.schema.json#/$defs/station_id"
+    },
+    "boot": {
+      "$ref": "common.schema.json#/$defs/boot"
+    },
+    "msg": {
+      "$ref": "common.schema.json#/$defs/msg"
+    },
+    "kind": {
+      "enum": [
+        "scope_chunk",
+        "psu"
+      ]
+    },
+    "uptime_ms": {
+      "$ref": "common.schema.json#/$defs/uptime_ms"
+    },
+    "session_id": {
+      "$ref": "common.schema.json#/$defs/session_id"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "kind": {
+          "const": "scope_chunk"
+        },
+        "capture_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "command_id": {
+          "$ref": "common.schema.json#/$defs/command_id"
+        },
+        "chunk": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chunks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "first_sample": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "ch1": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "description": "count int16 little-endian ADC codes of channel 1"
+        },
+        "ch2": {
+          "type": "string",
+          "contentEncoding": "base64"
+        }
+      },
+      "required": [
+        "kind",
+        "capture_id",
+        "command_id",
+        "session_id",
+        "chunk",
+        "chunks",
+        "first_sample",
+        "count",
+        "ch1",
+        "ch2"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "psu"
+        },
+        "voltage": {
+          "type": "number"
+        },
+        "current_ma": {
+          "type": "number"
+        },
+        "limited": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "voltage",
+        "current_ma",
+        "limited"
+      ]
+    }
+  ]
+}
