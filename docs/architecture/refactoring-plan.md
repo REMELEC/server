@@ -290,6 +290,21 @@ de imágenes se abordan en fases posteriores; el hardware físico sigue aplazado
 6. renovación/autenticación de tokens;
 7. rollback.
 
+### Estado de ejecución
+
+La imagen del laboratorio se construye desde su propia carpeta y el overlay
+`deployment/compose/analog-image.yaml` permite desplegar una imagen local ya
+construida sin compilarla ni descargarla automáticamente. En una pila aislada se
+verificaron actualización, rollback, healthchecks, estáticos a través de Caddy,
+preservación de datos de Redis y LDE, y rotación de tokens del adaptador. El E2E
+con LDE pasó en ambos modos usando una estación simulada; también pasó tras la
+rotación de tokens. Se añadió una prueba de retención de estáticos tras
+rollback. No se verificó la persistencia de una sesión activa entre versiones.
+
+La Fase 4 se cierra para la distribución local acordada. La publicación externa
+de imágenes queda pendiente de una decisión posterior; no se ha publicado
+ninguna. La validación con hardware físico continúa aplazada.
+
 ## Fases posteriores
 
 - Fase 5: Digital Lab;

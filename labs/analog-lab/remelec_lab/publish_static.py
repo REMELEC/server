@@ -6,6 +6,7 @@ are kept, for pages still open across a deployment.
 
     python -m remelec_lab.publish_static /srv/static
 """
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -25,6 +26,7 @@ def publish(dest, static_dir=HERE / "static"):
         shutil.rmtree(tmp, ignore_errors=True)
         shutil.copytree(static_dir, tmp)
         tmp.rename(target)                     # appears complete or not at all
+    os.utime(target, None)
     others = sorted((p for p in dest.iterdir() if p.is_dir() and p.name != bid and not p.name.startswith(".")),
                     key=lambda p: p.stat().st_mtime, reverse=True)
     for old in others[KEEP_PREVIOUS:]:

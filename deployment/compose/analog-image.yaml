@@ -1,0 +1,5 @@
+services:
+  remelec-lab:
+    image: ${REMELEC_ANALOG_IMAGE:?Set REMELEC_ANALOG_IMAGE to a locally available image}
+    build: !reset null
+    pull_policy: never

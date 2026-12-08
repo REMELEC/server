@@ -100,6 +100,9 @@ Sin `compose.production.yaml` no hay Caddy: LDE queda en `http://127.0.0.1:8080/
 
 No uses `docker compose down -v`: borraría los volúmenes de LDE, Redis, MariaDB, MongoDB y Caddy.
 
+Para desplegar Analog Lab desde una imagen local ya construida, actualizarla o
+volver a la versión anterior, consulta el [perfil de imagen](deployment/compose/README.md).
+
 ## Servicios
 
 | Servicio | Qué es | Datos |

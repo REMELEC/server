@@ -1,5 +1,5 @@
 # Deployment composition
 
-This directory is the future home for reusable deployment profiles and
-templates. The root Compose files remain authoritative during Phase 1; no
-duplicate Compose configuration is maintained here.
+The root Compose files remain the base deployment configuration. Optional
+overlays live under [`compose/`](compose/); the Analog Lab image overlay
+deploys a prebuilt local image without changing the existing build-based path.
