@@ -5,8 +5,9 @@
 Convertir la separación funcional actual en límites modulares verificables sin
 romper la integración LDE, la simulación ni las estaciones.
 
-La Fase 0 está documentada y la Fase 1 está en progreso. No se propone mover
-todo el código en un único cambio.
+La Fase 0 está documentada y la Fase 1 se da por cerrada con la validación de
+hardware aplazada por decisión del propietario. No se propone mover todo el
+código en un único cambio.
 
 ## Criterios de decisión
 
@@ -161,11 +162,14 @@ pruebas ya no requieren repositorios hermanos. Verificación local: contratos
 7/7, Analog Lab 47 aprobadas y 2 omitidas por falta del firmware C externo usado
 solo para paridad, adaptador/provisionamiento 28/28.
 
-Fase 1 permanece abierta: no se ejecutó `scripts/sync-labs.sh` porque borra y
-regenera exports y requiere Compose; tampoco se repitió E2E porque necesita la
-pila activa. El manifiesto de runtime conserva los campos `service` y
-`export_module`, pero la equivalencia del export aún debe comprobarse en ese
-entorno.
+La sincronización con `scripts/sync-labs.sh --hardware` se verificó en un
+worktree aislado: los exports y el registro de estación coincidieron con los
+versionados. El E2E del simulador pasó con una pila temporal; el E2E del modo
+real no se completó porque la pila base no incluía adaptador ni estación.
+
+Por decisión del propietario se avanza a Fase 2 y se aplazan las pruebas de
+hardware hasta que esté preparado. El cierre de Fase 1 no implica que el modo
+real o el hardware hayan sido validados.
 
 ## Fase 2a. Adaptadores del laboratorio
 

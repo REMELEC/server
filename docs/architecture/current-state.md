@@ -65,10 +65,12 @@ y puede ejecutarse desde el directorio del proyecto. Verificación realizada:
   externo usado solo para paridad;
 - adaptador/provisionamiento: 28 aprobadas.
 
-No se ejecutó `scripts/sync-labs.sh`: elimina y regenera `build/exports/` y
-requiere los servicios Compose. Tampoco se repitió E2E, que en la línea base
-omitía sus dos pruebas al necesitar una pila activa. Por ello, Fase 1 sigue
-abierta hasta comprobar esos gates con el entorno disponible.
+La sincronización con `scripts/sync-labs.sh --hardware` se verificó en un
+worktree aislado: los exports y el registro de estación coincidieron con los
+versionados. El E2E del simulador pasó con una pila temporal. El E2E del modo
+real no se completó: la pila base no incluía adaptador ni estación. Por decisión
+del propietario, la validación de hardware queda pendiente hasta disponer del
+hardware preparado; no se considera validada por el resultado del simulador.
 
 ## Inventario funcional
 
