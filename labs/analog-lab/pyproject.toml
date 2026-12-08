@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "remelec-analog-lab"
+version = "0.1.0"
+description = "REMELEC remote analog electronics laboratory"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "labdiscoverylib==0.6.0",
+    "gunicorn==23.0.0",
+    "PyYAML==6.0.2",
+    "jsonschema==4.23.0",
+    "Markdown==3.7",
+    "pymongo==4.6.3",
+    "redis==5.2.1",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8.0",
+    "fakeredis>=2.0",
+    "mongomock>=4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["analog_lab*"]

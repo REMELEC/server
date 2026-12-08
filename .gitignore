@@ -1,0 +1,23 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/exports/
+
+# Local credentials and generated deployment configuration
+secrets/
+lde-config/credentials.yml
+lde-config/laboratories.yml
+lde-config/resources.yml
+
+# Local editor and operating-system files
+.DS_Store
+.idea/
+.vscode/

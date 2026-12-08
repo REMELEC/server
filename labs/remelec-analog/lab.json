@@ -1,6 +1,26 @@
 {
+  "schema_version": "1.0",
+  "id": "remelec-analog",
   "name": "remelec-analog",
+  "display_name": "REMELEC Analog Lab",
   "description": "REMELEC analog electronics: breadboard web interface, validator, ngspice simulator and real stations",
+  "version": "0.1.0",
+  "category": "electronics.analog",
+  "status": "in-transition",
+  "compatibility": {
+    "remelec_core": "not-yet-versioned",
+    "api": "v1"
+  },
+  "capabilities": [
+    "analog-circuits",
+    "browser-simulation",
+    "ngspice",
+    "physical-stations"
+  ],
+  "dependencies": {
+    "ngspice": "optional",
+    "remelec-station-adapter": "optional"
+  },
   "service": "remelec-lab",
   "export_module": "remelec_lab.export",
   "health": "/health"

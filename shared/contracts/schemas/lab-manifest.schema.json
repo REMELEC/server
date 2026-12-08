@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remelec.org/schemas/lab-manifest-1.0.json",
+  "title": "REMELEC Laboratory Manifest",
+  "description": "Versioned metadata describing one laboratory module.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,62}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": ["planned", "in-transition", "active"]
+    },
+    "compatibility": {
+      "type": "object",
+      "properties": {
+        "remelec_core": {
+          "type": "string",
+          "minLength": 1
+        },
+        "api": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["remelec_core", "api"],
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": ["required", "optional"]
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "type": "string",
+          "minLength": 1
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      },
+      "additionalProperties": false
+    },
+    "integration": {
+      "type": "object",
+      "properties": {
+        "authentication": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessions": {
+          "type": "string",
+          "minLength": 1
+        },
+        "activity": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "service": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Legacy Compose service name, retained during Phase 1."
+    },
+    "export_module": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Legacy Python export module, retained during Phase 1."
+    },
+    "health": {
+      "type": "string",
+      "pattern": "^/"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "description",
+    "version",
+    "category",
+    "status",
+    "compatibility",
+    "capabilities"
+  ],
+  "additionalProperties": false
+}

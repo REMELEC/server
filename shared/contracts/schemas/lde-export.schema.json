@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remelec.org/schemas/lde-export-1.0.json",
+  "title": "REMELEC Laboratory LDE Export",
+  "description": "Laboratory catalog and resource data merged by the platform.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "laboratories": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    }
+  },
+  "required": ["laboratories", "resources"],
+  "additionalProperties": false
+}

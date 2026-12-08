@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from conftest import EXPERIMENT, load_example
+from conftest import EXPERIMENT
 from remelec.derive import derive
 
 JS = EXPERIMENT / "remelec_lab" / "static" / "js" / "derive.js"
@@ -36,7 +36,7 @@ def random_board(rng, n_parts=4, n_wires=6):
 
 
 def test_js_matches_python():
-    docs = [load_example("breadboard-rc-lowpass.json")]
+    docs = [json.loads((EXPERIMENT / "practices" / "p2-rc-lowpass" / "start.breadboard.json").read_text())]
     docs += [json.loads(p.read_text()) for p in sorted((EXPERIMENT / "practices").glob("*/start.breadboard.json"))]
     rng = random.Random(4)
     docs += [random_board(rng) for _ in range(40)]

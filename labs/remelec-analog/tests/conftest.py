@@ -1,7 +1,5 @@
 import copy
 import datetime
-import json
-import sys
 from pathlib import Path
 
 import fakeredis
@@ -9,9 +7,6 @@ import pytest
 import redis
 
 EXPERIMENT = Path(__file__).resolve().parents[1]
-REPO = EXPERIMENT.parents[2]
-T42 = REPO / "WP4-firmware-server-interface" / "T4.2-api"
-sys.path.insert(0, str(EXPERIMENT))
 
 _SERVER = fakeredis.FakeServer()
 
@@ -57,10 +52,6 @@ def ungrounded(inventory):
     inv = copy.deepcopy(inventory)
     inv["ground_bus"] = None
     return inv
-
-
-def load_example(name):
-    return json.loads((T42 / "examples-data" / name).read_text())
 
 
 class FakeAdapter:

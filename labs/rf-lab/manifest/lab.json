@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "id": "remelec-rf",
+  "name": "REMELEC RF Lab",
+  "description": "Radio-frequency laboratory project scaffold",
+  "version": "0.0.0",
+  "category": "electronics.rf",
+  "status": "planned",
+  "compatibility": {
+    "remelec_core": "not-yet-versioned",
+    "api": "not-defined"
+  },
+  "capabilities": [],
+  "dependencies": {}
+}

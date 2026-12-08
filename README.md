@@ -5,6 +5,29 @@ Servidor del laboratorio remoto REMELEC, empaquetado con Docker Compose. Se divi
 - **Plataforma** (`server/`): LabDiscoveryEngine (LDE) con su tema, Caddy, Redis, MariaDB, MongoDB y, en el perfil de hardware, el broker MQTT y el adaptador de estaciones. Es genérica: no sabe qué es una protoboard ni un componente.
 - **Experimentos** (`server/labs/<experimento>/`): cada uno es una aplicación labdiscoverylib con su configuración, sus prácticas, su inventario y sus herramientas. Hoy hay uno, `remelec-analog` (electrónica analógica: protoboard web, validador, simulador ngspice y estaciones reales).
 
+## Transición a monorepo modular
+
+La Fase 1 prepara los límites de `core/`, `labs/`, `shared/`, `adapters/` y
+`deployment/` sin trasladar servicios ni cambiar el comportamiento existente.
+El experimento activo y su export de runtime continúan en
+[`labs/remelec-analog/`](labs/remelec-analog/); [`labs/analog-lab/`](labs/analog-lab/)
+es el destino de extracción y no contiene todavía la aplicación.
+
+Los manifiestos iniciales viven bajo `labs/*/manifest/lab.json` y se validan
+contra [`shared/contracts/schemas/lab-manifest.schema.json`](shared/contracts/schemas/lab-manifest.schema.json).
+El `labs/remelec-analog/lab.json` de nivel superior conserva el contrato que
+consume `scripts/sync-labs.sh`. Los contratos de export LDE y registro de
+estaciones están en [`shared/contracts/`](shared/contracts/).
+
+Los `pyproject.toml` delimitan dependencias por laboratorio. Digital Lab y RF
+Lab son scaffolds planificados, no implementaciones funcionales. Los Compose de
+la raíz siguen siendo la única configuración activa.
+
+Para instalar el runtime analógico actual y ejecutar las pruebas desde su
+directorio, usa `python -m pip install -e "labs/remelec-analog[test]"` y luego
+`python -m pytest tests/` desde `labs/remelec-analog/`. Las pruebas de contratos
+se ejecutan aparte con `python -m pytest shared/contracts/tests/`.
+
 Añadir otro experimento no requiere tocar el código de la plataforma. Basta con estos puntos de unión, todos de datos:
 
 | Punto de unión | Dónde |

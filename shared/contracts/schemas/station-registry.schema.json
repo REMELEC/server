@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://remelec.org/schemas/station-registry-1.0.json",
+  "title": "REMELEC Station Registry",
+  "description": "Station and permitted-operation configuration provided to the adapter.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "stations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "station_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "experiment_family": {
+            "type": "string",
+            "minLength": 1
+          },
+          "experiments": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "in_service": {
+            "type": "boolean"
+          },
+          "security": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "safe_operation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "safe_parameters": {
+            "type": "object"
+          },
+          "safe_timeout_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "operations": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "parameters": {
+                  "type": "object"
+                },
+                "timeout_seconds": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": ["parameters", "timeout_seconds"],
+              "additionalProperties": false
+            }
+          },
+          "experiment_operations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "required": [
+          "station_id",
+          "experiment_family",
+          "experiments",
+          "in_service",
+          "capabilities",
+          "safe_operation",
+          "safe_parameters",
+          "safe_timeout_seconds",
+          "operations",
+          "experiment_operations"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["stations"],
+  "additionalProperties": false
+}

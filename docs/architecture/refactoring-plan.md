@@ -5,8 +5,8 @@
 Convertir la separación funcional actual en límites modulares verificables sin
 romper la integración LDE, la simulación ni las estaciones.
 
-Este plan ejecuta la Fase 0 y prepara la Fase 1. No propone mover todo el código
-en un único cambio.
+La Fase 0 está documentada y la Fase 1 está en progreso. No se propone mover
+todo el código en un único cambio.
 
 ## Criterios de decisión
 
@@ -151,6 +151,21 @@ Crear límites sin alterar rutas ni comportamiento.
 - `sync-labs.sh` produce el mismo resultado;
 - 28 pruebas de adaptador siguen pasando;
 - E2E actual mantiene el comportamiento.
+
+### Estado de ejecución
+
+Se han creado los límites y manifiestos iniciales, los esquemas de contratos,
+los metadatos de paquetes por laboratorio y una CI con gates independientes.
+El runtime analógico sigue en su ruta actual, se instala en editable y sus
+pruebas ya no requieren repositorios hermanos. Verificación local: contratos
+7/7, Analog Lab 47 aprobadas y 2 omitidas por falta del firmware C externo usado
+solo para paridad, adaptador/provisionamiento 28/28.
+
+Fase 1 permanece abierta: no se ejecutó `scripts/sync-labs.sh` porque borra y
+regenera exports y requiere Compose; tampoco se repitió E2E porque necesita la
+pila activa. El manifiesto de runtime conserva los campos `service` y
+`export_module`, pero la equivalencia del export aún debe comprobarse en ese
+entorno.
 
 ## Fase 2a. Adaptadores del laboratorio
 

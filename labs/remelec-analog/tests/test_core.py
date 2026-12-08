@@ -1,37 +1,70 @@
-"""Derivation, configuration and copies of the T4.2 / T4.5 files."""
-import importlib.util
+"""Derivation, configuration and local contract checks."""
 import json
 
 import pytest
+from jsonschema import Draft202012Validator
 
-from conftest import EXPERIMENT, REPO, T42, load_example
+from conftest import EXPERIMENT
 from remelec import config, derive, schemas
+from remelec.validator import validate
 
 
-def test_copies_match_wp4():
-    """The package carries copies of the T4.2 schemas and catalog and of the T4.5 messages: they must not drift."""
+def test_packaged_contracts_validate_locally():
     pkg = EXPERIMENT / "remelec"
-    for f in (T42 / "schemas").glob("*.json"):
-        assert json.loads(f.read_text()) == json.loads((pkg / "schemas" / f.name).read_text()), f.name
-    assert json.loads((T42 / "operations.json").read_text()) == json.loads((pkg / "operations.json").read_text())
-    t45 = REPO / "WP4-firmware-server-interface" / "T4.5-validator" / "messages.json"
-    assert json.loads(t45.read_text()) == json.loads((pkg / "messages.json").read_text())
+    for path in (pkg / "schemas").glob("*.json"):
+        Draft202012Validator.check_schema(json.loads(path.read_text()))
+
+    operations = json.loads((pkg / "operations.json").read_text())
+    assert operations["safe_operation"] in operations["operations"]
+    assert set(operations["operations"]) >= {
+        operation
+        for allowed in operations["experiments"].values()
+        for operation in allowed
+    }
+
+    messages = json.loads((pkg / "messages.json").read_text())
+    assert set(messages["languages"]) == {"en", "es"}
+    assert messages["messages"]
 
 
-def test_derive_matches_reference_on_vectors():
-    spec = importlib.util.spec_from_file_location("netlist_ref", T42 / "netlist_ref.py")
-    ref = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ref)
-    bb = load_example("breadboard-rc-lowpass.json")
-    assert derive.derive(bb) == load_example("netlist-rc-lowpass.json") == ref.derive(bb)
-    for practice in (EXPERIMENT / "practices").glob("*/start.breadboard.json"):
-        doc = json.loads(practice.read_text())
-        assert derive.derive(doc) == ref.derive(doc), practice
+def test_derive_matches_local_golden_netlist():
+    board = {
+        "schema": "remelec.breadboard/1",
+        "board": "remelec-bb30",
+        "parts": [{"ref": "R1", "component": "R_1k", "legs": {"1": "a1", "2": "f1"}}],
+        "wires": [{"from": "H.PSU", "to": "b1"}, {"from": "H.GND1", "to": "g1"}],
+        "sources": {"psu": {"enabled": False}, "afg": {"enabled": False}},
+    }
+    netlist = derive.derive(board)
+
+    assert [(net["id"], net["fixed"], net["holes"]) for net in netlist["nets"]] == [
+        ("N1", ["PSU"], ["a1"]),
+        ("GND", ["GND"], ["f1"]),
+    ]
+    assert netlist["elements"] == [
+        {"ref": "R1", "component": "R_1k", "pins": {"1": "N1", "2": "GND"}}
+    ]
+    assert schemas.errors(netlist) == []
 
 
 def test_plan_example_follows_from_netlist():
-    nl, inv, plan = load_example("netlist-rc-lowpass.json"), load_example("inventory-station-001.json"), load_example("plan-rc-lowpass.json")
-    assert set(plan["connections"]) == derive.plan_connections(nl, inv, plan)
+    board = json.loads((EXPERIMENT / "practices" / "p1-ohm" / "start.breadboard.json").read_text())
+    cfg = config.load(EXPERIMENT / "config", EXPERIMENT / "practices")
+    inventory = cfg.inventories["station-001"]
+    practice = cfg.practices["p1-ohm"]
+    result = validate(
+        board,
+        library=cfg.components,
+        mode="real",
+        practice=practice,
+        inventory=inventory,
+        electrical=False,
+    )
+
+    assert result.plan is not None
+    assert set(result.plan["connections"]) == derive.plan_connections(
+        derive.derive(board), inventory, result.plan
+    )
 
 
 def test_config_loads_and_checks(cfg):

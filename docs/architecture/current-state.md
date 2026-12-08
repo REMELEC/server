@@ -2,8 +2,9 @@
 
 ## Alcance y método
 
-Este documento registra la auditoría inicial de `REMELEC/server` para la Fase 0 del
-roadmap. Describe el estado observado, no una arquitectura ya implementada.
+Este documento registra la auditoría inicial de `REMELEC/server` para la Fase 0
+del roadmap. El inventario describe esa línea base; el seguimiento posterior
+registra los cambios aditivos de Fase 1 sin reescribir los hallazgos históricos.
 
 La revisión ha cubierto:
 
@@ -47,6 +48,27 @@ No obstante, todavía no es un monorepo modular conforme al roadmap:
 La Fase 0 concluye que **no conviene realizar una mudanza masiva inmediata**.
 Debe fijarse primero el empaquetado y los contratos mínimos, manteniendo la
 integración LDE y el adaptador MQTT actuales como referencia funcional.
+
+## Seguimiento de Fase 1
+
+Se añadieron scaffolds para `core/`, `shared/`, `adapters/`, `deployment/` y
+Digital/RF Lab. Analog Lab tiene un destino de extracción en `labs/analog-lab/`;
+el runtime sigue en `labs/remelec-analog/` y ahora se instala como proyecto
+editable, sin renombrar sus módulos ni cambiar Compose o LDE.
+
+Los manifiestos y esquemas validan la forma actual de los exports. La suite del
+runtime ya usa fixtures locales, no depende de `WP4-firmware-server-interface`,
+y puede ejecutarse desde el directorio del proyecto. Verificación realizada:
+
+- contratos: 7 pruebas aprobadas;
+- Analog Lab: 47 aprobadas y 2 omitidas por no estar disponible el firmware C
+  externo usado solo para paridad;
+- adaptador/provisionamiento: 28 aprobadas.
+
+No se ejecutó `scripts/sync-labs.sh`: elimina y regenera `build/exports/` y
+requiere los servicios Compose. Tampoco se repitió E2E, que en la línea base
+omitía sus dos pruebas al necesitar una pila activa. Por ello, Fase 1 sigue
+abierta hasta comprobar esos gates con el entorno disponible.
 
 ## Inventario funcional
 
