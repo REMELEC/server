@@ -1,0 +1,1 @@
+"""Shared REMELEC platform capabilities."""

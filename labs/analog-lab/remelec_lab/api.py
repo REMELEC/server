@@ -4,6 +4,7 @@ import json
 import re
 import secrets
 from functools import wraps
+from importlib.resources import files
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
@@ -23,6 +24,17 @@ api = Blueprint("api", __name__)
 
 HEADER_PINS = ["H.GND1", "H.GND2", "H.GND3", "H.GND4", "H.PSU", "H.VA+", "H.VA-", "H.AFG", "H.CH1", "H.CH2", "H.A+", "H.A-"]
 SCOPE_MAX_SAMPLES, SCOPE_MAX_RATE = 8192, 3_777_777
+
+
+@api.get("/manifest")
+def manifest():
+    data = files("remelec_lab").joinpath("manifest", "lab.json").read_text(encoding="utf-8")
+    return jsonify(json.loads(data))
+
+
+@api.get("/health")
+def health():
+    return jsonify(success=True)
 
 
 def ctx():

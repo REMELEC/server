@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "id": "remelec-analog",
+  "name": "REMELEC Analog Lab",
+  "description": "Remote and virtual analog electronics laboratory",
+  "version": "0.1.0",
+  "category": "electronics.analog",
+  "status": "in-transition",
+  "compatibility": {
+    "remelec_core": "not-yet-versioned",
+    "api": "v1"
+  },
+  "capabilities": [
+    "analog-circuits",
+    "browser-simulation",
+    "ngspice",
+    "physical-stations"
+  ],
+  "dependencies": {
+    "ngspice": "optional",
+    "remelec-station-adapter": "optional"
+  },
+  "integration": {
+    "authentication": "labdiscoverylib",
+    "sessions": "labdiscoverylib",
+    "activity": "laboratory-local"
+  }
+}

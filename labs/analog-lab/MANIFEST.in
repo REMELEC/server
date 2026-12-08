@@ -1,5 +1,6 @@
 recursive-include src/analog_lab *.json *.lib
 recursive-include remelec_lab/resources *.yaml *.json *.md
+recursive-include remelec_lab/manifest *.json
 recursive-include remelec_lab/templates *.html
 recursive-include remelec_lab/static *
 global-exclude *.pyc

@@ -263,6 +263,23 @@ No es aceptable un “standalone” que arranque únicamente la página vacía.
 
 Core debe registrar un laboratorio ficticio de contrato sin importar su código.
 
+### Estado de ejecución
+
+El manifiesto y los contratos de sesión, actividad y resultados están
+versionados. Core dispone de un registro SQLite y una API autenticada para
+registrar y consultar manifiestos sin importar código de los laboratorios. La
+compatibilidad comprueba versiones de Core y API, estado y dependencias;
+valores desconocidos no se consideran compatibles. Analog Lab expone su
+manifiesto y un healthcheck de liveness.
+
+La Fase 3 se cierra con su criterio de registro y consulta verificado. El
+registro es independiente de la integración LDE existente: no sustituye sus
+sesiones ni reenvía automáticamente actividades o resultados. Los manifiestos
+actuales conservan compatibilidad con Core sin definir, por lo que la
+comprobación de compatibilidad los rechaza hasta que se establezca y pruebe una
+versión compatible. Despliegue, integración operativa, migraciones y validación
+de imágenes se abordan en fases posteriores; el hardware físico sigue aplazado.
+
 ## Fase 4. Analog Lab como servicio independiente
 
 1. imagen propia construible independientemente;
