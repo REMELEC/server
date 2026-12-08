@@ -2,14 +2,31 @@
   "schema_version": "1.0",
   "id": "remelec-digital",
   "name": "REMELEC Digital Lab",
-  "description": "Digital electronics laboratory project scaffold",
-  "version": "0.0.0",
+  "description": "Laboratorio standalone para diseño y simulación fiable de lógica combinacional.",
+  "version": "0.1.0",
   "category": "electronics.digital",
-  "status": "planned",
+  "status": "active",
   "compatibility": {
-    "remelec_core": "not-yet-versioned",
-    "api": "not-defined"
+    "remelec_core": ">=0.1.0 <0.2.0",
+    "api": "v1"
   },
-  "capabilities": [],
-  "dependencies": {}
+  "capabilities": [
+    "combinational-logic",
+    "visual-circuit-editor",
+    "logic-simulation",
+    "truth-table",
+    "logic-analyzer",
+    "digital-practices",
+    "standalone"
+  ],
+  "dependencies": {},
+  "deployment": {
+    "image": "remelec-digital-lab:0.1.0",
+    "port": 8080
+  },
+  "integration": {
+    "authentication": "standalone has no user login (signed local cookie and CSRF); Core registry adapter: bearer JWT",
+    "sessions": "local session records use shared session schema 1.0; Core session ingestion is not available",
+    "activity": "local activity records use shared activity schema 1.0; Core activity ingestion is not available"
+  }
 }

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["installation", "core", "laboratories"],
+  "properties": {
+    "installation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "version", "project"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,30}$"},
+        "version": {"const": 1},
+        "project": {"type": "string", "pattern": "^remelec-[0-9a-f]{24}$"}
+      }
+    },
+    "core": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "port", "secret_file", "issuer", "audience"],
+      "properties": {
+        "version": {"type": "string", "const": "0.1.0"},
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "secret_file": {"type": "string", "minLength": 1},
+        "issuer": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+        "audience": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"}
+      }
+    },
+    "laboratories": {
+      "type": "array", "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "version", "port"],
+        "properties": {
+          "id": {"enum": ["analog", "digital", "rf"]},
+          "version": {"type": "string", "minLength": 1},
+          "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+          "docker_peer": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

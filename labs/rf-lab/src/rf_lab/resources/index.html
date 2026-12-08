@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Laboratorio RF independiente para cálculo de impedancias y análisis de redes.">
+  <title>REMELEC · RF Lab</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><p class="eyebrow">REMELEC · LABORATORIO INDEPENDIENTE</p><h1>RF Lab</h1></div>
+    <p class="scope">Análisis ideal de redes concentradas · sin hardware ni simulación electromagnética</p>
+  </header>
+  <main>
+    <section class="intro">
+      <div><h2>Radiofrecuencia, desde los fundamentos</h2>
+        <p>Calcula cargas complejas, explora la carta de Smith y analiza redes de dos puertos. Las magnitudes usan SI: Ω, Hz, H y F.</p>
+      </div>
+      <span id="api-status" class="status" role="status">Comprobando API…</span>
+    </section>
+
+    <section class="panel" aria-labelledby="load-title">
+      <div class="section-title"><span class="step">01</span><div><h2 id="load-title">Impedancia y adaptación</h2>
+        <p>Coeficiente de reflexión en una referencia real Z₀.</p></div></div>
+      <div class="load-layout">
+        <form id="load-form" class="controls">
+          <label>Tipo de carga
+            <select id="load-kind"><option value="finite">Impedancia compleja</option><option value="short">Cortocircuito ideal</option><option value="open">Circuito abierto ideal</option></select>
+          </label>
+          <div class="field-pair">
+            <label>Parte real (Ω)<input id="load-real" type="number" step="any" value="75" required></label>
+            <label>Parte imaginaria (Ω)<input id="load-imag" type="number" step="any" value="25" required></label>
+          </div>
+          <label>Impedancia de referencia Z₀ (Ω)<input id="load-ref" type="number" min="0.000001" step="any" value="50" required></label>
+          <button type="submit">Calcular carga</button>
+          <p id="load-error" class="error" role="alert"></p>
+        </form>
+        <div class="smith-card">
+          <div class="chart-heading"><div><h3>Carta de Smith</h3><span>Plano Γ · escala normalizada</span></div><span class="legend"><i></i> Carga</span></div>
+          <svg id="smith-chart" viewBox="0 0 400 400" role="img" aria-labelledby="smith-title smith-desc">
+            <title id="smith-title">Carta de Smith de impedancias</title>
+            <desc id="smith-desc">Círculo unitario con círculos de resistencia y arcos de reactancia constantes. El marcador indica la carga actual.</desc>
+            <defs><clipPath id="smith-clip"><circle cx="200" cy="200" r="160"/></clipPath></defs>
+            <circle class="chart-boundary" cx="200" cy="200" r="160"/>
+            <g class="grid" clip-path="url(#smith-clip)">
+              <g id="resistance-grid"></g><g id="reactance-grid"></g>
+            </g>
+            <line class="axis" x1="40" y1="200" x2="360" y2="200"/>
+            <g id="smith-marker-group"><circle class="marker-halo" cx="200" cy="200" r="7"/><circle id="smith-marker" class="marker" cx="200" cy="200" r="5"/></g>
+          </svg>
+          <div id="smith-value" class="chart-value">Γ = 0 + j0</div>
+          <div id="smith-warning" class="chart-warning" role="status"></div>
+        </div>
+        <div class="metrics" aria-live="polite">
+          <div><span>Γ (real, imaginaria)</span><strong id="gamma-out">—</strong></div>
+          <div><span>|Γ|</span><strong id="gamma-mag">—</strong></div>
+          <div><span>Fase de Γ</span><strong id="gamma-phase">—</strong></div>
+          <div><span>ROE</span><strong id="vswr-out">—</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="abcd-title">
+      <div class="section-title"><span class="step">02</span><div><h2 id="abcd-title">Parámetros ABCD → S</h2>
+        <p>Dos puertos con impedancias de referencia iguales, reales y positivas.</p></div></div>
+      <form id="abcd-form" class="abcd-controls">
+        <div id="abcd-fields"></div>
+        <label>Z₀ (Ω)<input id="abcd-ref" type="number" min="0.000001" step="any" value="50" required></label>
+        <button type="submit">Convertir a parámetros S</button>
+      </form>
+      <div id="abcd-error" class="error" role="alert"></div>
+      <div id="s-output" class="s-output" aria-live="polite"><p>Introduce una matriz ABCD para ver S₁₁, S₂₁, S₁₂ y S₂₂.</p></div>
+    </section>
+
+    <section class="panel" aria-labelledby="sweep-title">
+      <div class="section-title"><span class="step">03</span><div><h2 id="sweep-title">Barrido de frecuencia</h2>
+        <p>Redes ideales concentradas R, L y C en serie o derivación. Frecuencia en Hz, L en H y C en F.</p></div></div>
+      <form id="sweep-form">
+        <div class="sweep-settings">
+          <label>Inicio (Hz)<input id="sweep-start" type="number" min="0.000001" step="any" value="1000000" required></label>
+          <label>Fin (Hz)<input id="sweep-stop" type="number" min="0.000001" step="any" value="100000000" required></label>
+          <label>Puntos (2–1001)<input id="sweep-points" type="number" min="2" max="1001" step="1" value="101" required></label>
+          <label>Z₀ (Ω)<input id="sweep-ref" type="number" min="0.000001" step="any" value="50" required></label>
+        </div>
+        <div class="elements-head"><h3>Elementos en cascada</h3><button id="add-element" class="secondary" type="button">＋ Añadir elemento</button></div>
+        <div id="elements-list" class="elements-list"></div>
+        <button type="submit">Calcular barrido</button>
+      </form>
+      <div id="sweep-error" class="error" role="alert"></div>
+      <div id="sweep-results" class="sweep-results" hidden>
+        <div class="plot-card"><div class="plot-title"><h3>Respuesta de transmisión/reflexión</h3><span>|S| en dB · escala logarítmica de frecuencia</span></div>
+          <canvas id="sweep-plot" width="900" height="360" aria-label="Gráfico de S11 y S21 en función de la frecuencia"></canvas>
+          <div class="plot-legend"><span><i class="line s11"></i>S₁₁</span><span><i class="line s21"></i>S₂₁</span></div>
+        </div>
+        <details><summary>Ver muestras calculadas</summary><div class="table-wrap"><table><thead><tr><th>Frecuencia (Hz)</th><th>|S₁₁| (dB)</th><th>|S₂₁| (dB)</th></tr></thead><tbody id="sweep-table"></tbody></table></div></details>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="practice-title">
+      <div class="section-title"><span class="step">04</span><div><h2 id="practice-title">Prácticas de fundamentos</h2>
+        <p>Resuelve y comprueba ejercicios analíticos; no se usan respuestas simuladas.</p></div></div>
+      <div class="practice-layout">
+        <form id="practice-form" class="controls">
+          <label>Práctica<select id="practice-select"></select></label>
+          <div id="practice-prompt" class="prompt"></div>
+          <div id="practice-complex" class="field-pair">
+            <label>Respuesta real<input id="answer-real" type="number" step="any" value="0" required></label>
+            <label>Respuesta imaginaria<input id="answer-imag" type="number" step="any" value="0" required></label>
+          </div>
+          <label id="practice-scalar-label" hidden>Impedancia de entrada (Ω)<input id="answer-scalar" type="number" step="any" value="25"></label>
+          <button type="submit">Comprobar respuesta</button>
+        </form>
+        <div id="practice-result" class="practice-result" aria-live="polite">Selecciona una práctica para empezar.</div>
+      </div>
+    </section>
+  </main>
+  <footer><span>RF Lab v0.1.0</span><span>Stand-alone · contratos de sesión/actividad/resultados v1.0 · Core requiere credencial configurada</span></footer>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

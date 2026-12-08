@@ -17,9 +17,13 @@ El `labs/remelec-analog/lab.json` de nivel superior conserva el contrato que
 consume `scripts/sync-labs.sh`. Los contratos de export LDE y registro de
 estaciones están en [`shared/contracts/`](shared/contracts/).
 
-Los `pyproject.toml` delimitan dependencias por laboratorio. Digital Lab y RF
-Lab son scaffolds planificados, no implementaciones funcionales. Los Compose de
-la raíz siguen siendo la única configuración activa.
+Los `pyproject.toml` delimitan dependencias por laboratorio. Además de Analog
+Lab, existen versiones autónomas de [Digital Lab](labs/digital-lab/) para
+lógica combinacional y [RF Lab](labs/rf-lab/) para fundamentos y redes RF.
+Ambos ofrecen un adaptador al registro de Core, pero no integran sesiones ni
+actividades con Core o LDE. No son servidores multiusuario autenticados y no
+deben exponerse a redes no confiables. Los Compose de la raíz siguen siendo la
+configuración activa de LDE y Analog Lab.
 
 Para instalar el runtime analógico actual y ejecutar las pruebas desde su
 directorio, usa `python -m pip install -e "labs/analog-lab[test]"` y luego
@@ -102,6 +106,11 @@ No uses `docker compose down -v`: borraría los volúmenes de LDE, Redis, MariaD
 
 Para desplegar Analog Lab desde una imagen local ya construida, actualizarla o
 volver a la versión anterior, consulta el [perfil de imagen](deployment/compose/README.md).
+
+Para seleccionar Core y los laboratorios autónomos Digital o RF en una
+instalación local separada, consulta el [sistema de composición](deployment/README.md).
+Este no sustituye LDE ni integra sus sesiones; Analog todavía no declara una
+compatibilidad Core verificable y no puede seleccionarse en ese compositor.
 
 ## Servicios
 

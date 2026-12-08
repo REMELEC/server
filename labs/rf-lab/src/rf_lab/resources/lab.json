@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "id": "remelec-rf",
+  "name": "REMELEC RF Lab",
+  "display_name": "RF Lab",
+  "description": "Standalone RF fundamentals, complex-load analysis, Smith chart, and ideal lumped two-port network analysis.",
+  "version": "0.1.0",
+  "category": "electronics.rf",
+  "status": "active",
+  "compatibility": {
+    "remelec_core": ">=0.1.0 <0.2.0",
+    "api": "v1"
+  },
+  "capabilities": [
+    "complex-impedance",
+    "reflection-coefficient",
+    "vswr",
+    "smith-chart",
+    "two-port-abcd",
+    "scattering-parameters",
+    "lumped-network-frequency-sweep",
+    "fundamentals-practice",
+    "standalone"
+  ],
+  "dependencies": {},
+  "deployment": {
+    "image": "remelec-rf-lab:0.1.0",
+    "port": 8086
+  },
+  "integration": {
+    "authentication": "Core API v1 registry calls use operator-provisioned Bearer JWT with laboratories:read or laboratories:write; the lab never issues tokens.",
+    "sessions": "Standalone SQLite sessions conform to shared session schema v1.0.",
+    "activity": "Standalone SQLite activity and result records conform to shared contracts v1.0."
+  },
+  "health": "/api/v1/health"
+}

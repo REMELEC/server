@@ -1,5 +1,6 @@
-# Deployment profiles
+# Perfiles de composición
 
-Reserved for reproducible combinations of Core, laboratories, and optional
-infrastructure. The current base, production, hardware, and development Compose
-overlays remain at the repository root.
+`minimal`, `analog`, `electronics`, `rf` y `full` fijan versiones y puertos
+de módulos. Los que incluyen Analog no pasan validación mientras su manifiesto
+no defina compatibilidad Core. RF necesita un `docker_peer` explícito al
+inicializar. Ver [instrucciones y límites](../README.md).

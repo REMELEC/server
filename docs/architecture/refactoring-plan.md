@@ -275,7 +275,7 @@ manifiesto y un healthcheck de liveness.
 La Fase 3 se cierra con su criterio de registro y consulta verificado. El
 registro es independiente de la integración LDE existente: no sustituye sus
 sesiones ni reenvía automáticamente actividades o resultados. Los manifiestos
-actuales conservan compatibilidad con Core sin definir, por lo que la
+analógicos conservan compatibilidad con Core sin definir, por lo que la
 comprobación de compatibilidad los rechaza hasta que se establezca y pruebe una
 versión compatible. Despliegue, integración operativa, migraciones y validación
 de imágenes se abordan en fases posteriores; el hardware físico sigue aplazado.
@@ -305,14 +305,34 @@ La Fase 4 se cierra para la distribución local acordada. La publicación extern
 de imágenes queda pendiente de una decisión posterior; no se ha publicado
 ninguna. La validación con hardware físico continúa aplazada.
 
-## Fases posteriores
+## Fases 5 y 6. Laboratorios Digital y RF
 
-- Fase 5: Digital Lab;
-- Fase 6: RF Lab;
-- Fase 7: compositor/CLI;
-- Fase 8: extracción de repositorios.
+Digital Lab ejecuta circuitos y prácticas de lógica combinacional de forma
+autónoma; RF Lab calcula impedancias, parámetros S y redes de componentes
+ideales. Ambos incluyen interfaz, API, persistencia local, manifiesto, imagen
+propia y adaptador autenticado al registro de Core. Se validaron sus suites,
+también con Python 3.10, y se construyeron y probaron ambas imágenes desde
+localhost. CI ejecuta las pruebas e instala el wheel de cada laboratorio por
+separado; la prueba JavaScript de RF requiere Node.js.
 
-No comenzar esas fases hasta cumplir los criterios de la anterior.
+Se cierran los criterios autónomos de las fases 5 y 6. El registro en Core no
+sincroniza sesiones, actividades ni resultados, y ninguno de estos laboratorios
+dispone de export LDE o autenticación multiusuario. No deben exponerse a redes
+no confiables. El hardware físico y la publicación externa continúan aplazados.
+
+## Fase 7. Composición local
+
+El [compositor](../../deployment/README.md) valida la configuración y los
+manifiestos, genera Compose y permite desplegar, actualizar y retirar módulos
+con volúmenes persistentes. Se probaron con Docker Core, Digital y RF:
+registro autenticado, datos, retirada, reactivación, detección de imágenes
+distintas y rollback ante una actualización fallida.
+
+Se cierra el criterio de selección local de Core y los laboratorios compatibles.
+Analog permanece bloqueado hasta validar su compatibilidad Core; sus perfiles
+son plantillas, no despliegues operativos. La composición no sustituye LDE ni
+añade autenticación de usuarios o sincronización de sesiones. La Fase 8,
+extracción a repositorios independientes, queda fuera del alcance acordado.
 
 ## Estrategia de pruebas por cambio
 

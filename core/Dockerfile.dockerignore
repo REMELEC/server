@@ -1,0 +1,9 @@
+**
+!core/
+!core/pyproject.toml
+!core/remelec_core/
+!core/remelec_core/*.py
+!shared/
+!shared/contracts/
+!shared/contracts/schemas/
+!shared/contracts/schemas/lab-manifest.schema.json

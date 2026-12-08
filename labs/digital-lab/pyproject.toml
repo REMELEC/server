@@ -4,15 +4,26 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "remelec-digital-lab"
-version = "0.0.0"
-description = "REMELEC Digital Lab scaffold"
+version = "0.1.0"
+description = "Standalone REMELEC Digital Lab for combinational logic design and simulation"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["Flask>=2.2,<3", "Werkzeug>=2.2.2,<3"]
+
+[project.scripts]
+digital-lab = "digital_lab.cli:main"
 
 [project.optional-dependencies]
-test = ["pytest>=8.0"]
+test = [
+    "pytest>=7.4,<10",
+    "jsonschema[format]>=4.18,<5",
+    "PyJWT>=2.10.1,<3",
+    "semantic-version>=2.10,<3",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["digital_lab*"]
+
+[tool.setuptools.package-data]
+digital_lab = ["resources/manifest/*.json", "templates/*.html", "static/*"]

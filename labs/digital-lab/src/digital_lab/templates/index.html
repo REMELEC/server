@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>REMELEC · Digital Lab</title>
+  <link rel="stylesheet" href="/static/lab.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><p class="eyebrow">REMELEC · LABORATORIO STANDALONE</p><h1>Digital Lab</h1></div>
+    <div class="session-badge"><span class="live-dot"></span><span id="session-state">Iniciando sesión local…</span></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><h2>Diseña. Conecta. Comprueba.</h2><p>Editor de lógica combinacional con simulación real de puertas booleanas. Sin hardware.</p></div>
+      <div class="intro-actions">
+        <button id="save-circuit" class="button secondary">Guardar circuito</button>
+        <button id="validate-circuit" class="button secondary">Validar</button>
+        <button id="simulate-circuit" class="button primary">▶ Simular</button>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel editor-panel">
+        <div class="panel-heading"><div><p class="eyebrow">01 · EDITOR</p><h2>Circuito combinacional</h2></div>
+          <div class="editor-tools"><button id="edit-node" class="icon-button" disabled>Editar etiqueta</button><button id="delete-node" class="icon-button danger" disabled>Eliminar componente</button><button id="delete-wire" class="icon-button danger" disabled>Eliminar cable</button></div>
+        </div>
+        <div class="palette" aria-label="Añadir componente">
+          <button data-add="INPUT">＋ Entrada</button><button data-add="OUTPUT">＋ Salida</button>
+          <button data-add="AND">AND</button><button data-add="OR">OR</button><button data-add="NOT">NOT</button>
+          <button data-add="NAND">NAND</button><button data-add="NOR">NOR</button><button data-add="XOR">XOR</button>
+          <button data-add="XNOR">XNOR</button><button data-add="BUFFER">BUFFER</button>
+        </div>
+        <p class="editor-hint" id="editor-hint">Añade componentes y pulsa una salida (●) y después una entrada (○) para conectarlos. Arrastra los bloques; selecciona un cable para eliminarlo.</p>
+        <div class="canvas-wrap">
+          <svg id="circuit-canvas" viewBox="0 0 1000 620" role="application" aria-label="Editor visual del circuito"></svg>
+        </div>
+        <div id="validation-message" class="notice" role="status">Crea al menos una entrada, una puerta y una salida.</div>
+      </section>
+
+      <aside class="right-column">
+        <section class="panel result-panel">
+          <div class="panel-heading"><div><p class="eyebrow">02 · MEDICIÓN</p><h2>Resultados calculados</h2></div></div>
+          <div id="result-view" class="result-view"><p class="muted">Simula un circuito válido para ver sus valores.</p></div>
+          <div class="instrument-actions">
+            <button id="truth-table" class="button secondary">Tabla de verdad</button>
+            <button id="analyzer" class="button secondary">Analizador lógico</button>
+          </div>
+        </section>
+        <section class="panel practice-panel">
+          <div class="panel-heading"><div><p class="eyebrow">03 · PRÁCTICA</p><h2>Comprueba tu circuito</h2></div></div>
+          <label for="practice-select">Ejercicio</label>
+          <select id="practice-select"></select>
+          <p id="practice-description" class="muted">Elige una práctica para empezar.</p>
+          <button id="check-practice" class="button primary full-width">Comprobar práctica</button>
+          <div id="practice-result" class="practice-result" role="status"></div>
+        </section>
+      </aside>
+    </div>
+    <section class="panel activity-panel">
+      <div><p class="eyebrow">SESIÓN LOCAL</p><h2>Actividad reciente</h2></div>
+      <div id="activity-view" class="muted">La actividad y los resultados quedan aislados en esta sesión.</div>
+    </section>
+  </main>
+  <footer>Digital Lab 0.1 · Motor lógico combinacional · No conectado a hardware físico</footer>
+  <script src="/static/lab.js" defer></script>
+</body>
+</html>

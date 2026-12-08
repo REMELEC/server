@@ -1,3 +1,3 @@
-"""RF Lab package namespace; implementation is planned, not present."""
+"""Standalone REMELEC RF Lab."""
 
-__version__ = "0.0.0"
+__version__ = "0.1.0"

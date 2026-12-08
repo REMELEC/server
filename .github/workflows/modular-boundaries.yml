@@ -60,6 +60,16 @@ jobs:
       - run: python -m pip install pytest
       - run: python -m pytest -q tests/test_image_deployment.py
 
+  composition:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: python -m pip install -e "core[test]" -r deployment/requirements.txt
+      - run: python -m pytest -q deployment/tests
+
   analog-lab:
     runs-on: ubuntu-latest
     steps:
@@ -81,6 +91,33 @@ jobs:
           PYTHONPATH: ${{ runner.temp }}/analog-lab-installed
         run: |
           python -c 'from remelec_lab import create_app; app = create_app({"SECRET_KEY": "test-key", "REMELEC_MODE": "standalone", "REMELEC_LOCAL_DB": "analog-lab-test.sqlite3"}); assert app.test_client().get("/local").status_code == 200'
+
+  standalone-labs:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [digital-lab, rf-lab]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: python -m pip install -e core -e "labs/${{ matrix.lab }}[test]"
+      - run: python -m pytest -q "labs/${{ matrix.lab }}/tests"
+      - run: python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/lab-dist" "labs/${{ matrix.lab }}"
+      - run: python -m pip install --no-deps --target "$RUNNER_TEMP/lab-installed" "$RUNNER_TEMP"/lab-dist/*.whl
+      - name: Check installed standalone package
+        working-directory: ${{ runner.temp }}
+        env:
+          PYTHONPATH: ${{ runner.temp }}/lab-installed
+          LAB: ${{ matrix.lab }}
+        run: |
+          if [ "$LAB" = digital-lab ]; then
+            python -c 'from digital_lab.api import create_app; app = create_app({"TESTING": True, "SECRET_KEY": "test-key", "DIGITAL_LAB_DATABASE": "digital-lab-test.sqlite3"}); client = app.test_client(); assert client.get("/api/v1/health").status_code == 200; assert client.get("/api/v1/manifest").status_code == 200; assert client.get("/").status_code == 200; assert client.get("/static/lab.js").status_code == 200'
+          else
+            python -c 'from rf_lab.api import create_app; app = create_app(database=":memory:"); client = app.test_client(); assert client.get("/api/v1/health").status_code == 200; assert client.get("/api/v1/manifest").status_code == 200; assert client.get("/").status_code == 200; assert client.get("/assets/app.js").status_code == 200'
+          fi
 
   station-adapter:
     runs-on: ubuntu-latest
