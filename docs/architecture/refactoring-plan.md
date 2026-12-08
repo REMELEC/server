@@ -195,6 +195,27 @@ Separar lógica analógica de la plataforma antes del cambio de carpeta.
 - el modo `remelec` usa el mismo dominio;
 - la API web conserva respuestas y códigos actuales.
 
+### Estado de ejecución
+
+Se ha completado la extracción con un adaptador de plataforma inyectable. El
+adaptador REMELEC conserva LDE y la API mantiene sus respuestas para sesiones
+anónimas y finalizadas. Existe un modo standalone local con catálogo de
+simulación, sesión y actividad en SQLite; no inicializa WebLab ni Redis.
+La estación simulada local permite reservar, aplicar circuitos, medir y liberar
+sin MQTT ni hardware, y conserva su estado en SQLite.
+La aplicación y sus recursos se trasladaron a `labs/analog-lab`, con
+`analog_lab` como núcleo y `remelec` como alias de compatibilidad; el manifiesto
+de descubrimiento mantiene su ruta e identidad. El wheel incluye los recursos
+necesarios y la imagen se construye desde el directorio del laboratorio.
+
+Verificación: 54 pruebas del laboratorio aprobadas y 2 omitidas por firmware C
+externo; 35 pruebas de contratos y adaptador aprobadas; exports equivalentes;
+wheel instalado y probado fuera del repositorio; imágenes del laboratorio y de la
+estación simulada construidas; flujo standalone en navegador y E2E de simulador
+con LDE aprobados. El E2E integrado también pasó en ambos modos, incluida la
+estación simulada por MQTT. La Fase 2 se cierra con la excepción acordada: las
+pruebas de hardware físico quedan aplazadas hasta que esté preparado.
+
 ## Fase 2b. Renombrado y reubicación
 
 ### Objetivo

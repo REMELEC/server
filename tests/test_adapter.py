@@ -327,7 +327,7 @@ def test_admin_token_must_differ():
 
 
 def test_example_export_of_the_experiment_loads():
-    """The stations file an experiment exports is accepted as is (labs/remelec-analog/remelec_lab/export.py)."""
+    """The stations file an experiment exports is accepted as is (labs/analog-lab/remelec_lab/export.py)."""
     exported = Path(__file__).resolve().parent.parent / "adapter" / "stations.d" / "remelec-analog.json"
     if not exported.is_file():
         pytest.skip("run scripts/sync-labs.sh first")

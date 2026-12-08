@@ -1,5 +1,6 @@
 """remelec-lab: sessions started as LDE would, the browser API in both modes."""
 import shutil
+from types import SimpleNamespace
 
 import mongomock
 import pytest
@@ -162,6 +163,35 @@ def test_api_answers_json_when_the_session_ends(make_lab):
     assert r.status_code == 410 and r.get_json()["error"]["code"] == "session_ended"
     assert r.get_json()["error"]["back"] == "http://lde/"
     assert make_lab(None).client.get("/api/v1/events").status_code == 401
+
+
+def test_platform_adapter_controls_session_and_page_access(make_lab):
+    class Platform:
+        user = SimpleNamespace(is_anonymous=True, active=False, back="http://example.test/")
+
+        def current_user(self):
+            return self.user
+
+        def require_active_page(self, view):
+            return lambda: ("platform denied", 403)
+
+    platform = Platform()
+    lab = make_lab(platform_adapter=platform)
+    assert lab.client.get("/experiment").status_code == 403
+    response = lab.client.get("/api/v1/events")
+    assert response.status_code == 401
+    assert response.get_json()["error"]["code"] == "no_session"
+    platform.user.is_anonymous = False
+    response = lab.client.get("/api/v1/events")
+    assert response.status_code == 410
+    assert response.get_json()["error"]["back"] == "http://example.test/"
+    platform.user.active = True
+    platform.user.session_id = "local-session"
+    platform.user.time_left = 123
+    lab.app.extensions["remelec"]["store"].put("local-session", {"mode": "sim"})
+    response = lab.client.get("/api/v1/events")
+    assert response.status_code == 200
+    assert response.get_json()["time_left"] == 123
 
 
 @needs_spice

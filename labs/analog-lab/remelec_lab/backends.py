@@ -3,7 +3,7 @@
 apply() reconciles the station with a new validated breadboard, in the order of T4.2 (internal API, PUT /circuit):
 sources off if the connections change while they are on, circuit.apply, ranges, sources.
 """
-from remelec import simulator
+from analog_lab import simulator
 
 from .adapter_client import AdapterError
 

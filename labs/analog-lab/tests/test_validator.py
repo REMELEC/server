@@ -162,8 +162,8 @@ def test_generator_current_is_not_a_false_alarm(cfg, library):
     """The generator's current comes from its internal node: 10 Vpp into the RC filter (about 5 mA) is not a 50 mA
     overload. Found by the browser parity test (test_validator_js)."""
     import json
-    from conftest import EXPERIMENT
-    doc = json.loads((EXPERIMENT / "practices" / "p2-rc-lowpass" / "start.breadboard.json").read_text())
+    from conftest import RESOURCES
+    doc = json.loads((RESOURCES / "practices" / "p2-rc-lowpass" / "start.breadboard.json").read_text())
     doc["sources"]["afg"] = {"enabled": True, "waveform": "sine", "frequency_hz": 100, "amplitude_vpp": 10, "offset_v": 0.0}
     assert "ELEC_AFG_LOAD" not in codes(run(doc, library, electrical=True))
     doc["parts"][0]["component"] = "R_100"                      # 10 V / (49.9 + 100) Ω peak: about 33 mA, still fine

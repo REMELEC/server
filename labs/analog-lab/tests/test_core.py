@@ -4,13 +4,13 @@ import json
 import pytest
 from jsonschema import Draft202012Validator
 
-from conftest import EXPERIMENT
+from conftest import EXPERIMENT, RESOURCES
 from remelec import config, derive, schemas
 from remelec.validator import validate
 
 
 def test_packaged_contracts_validate_locally():
-    pkg = EXPERIMENT / "remelec"
+    pkg = EXPERIMENT / "src" / "analog_lab"
     for path in (pkg / "schemas").glob("*.json"):
         Draft202012Validator.check_schema(json.loads(path.read_text()))
 
@@ -25,6 +25,16 @@ def test_packaged_contracts_validate_locally():
     messages = json.loads((pkg / "messages.json").read_text())
     assert set(messages["languages"]) == {"en", "es"}
     assert messages["messages"]
+
+
+def test_legacy_domain_imports_share_canonical_modules():
+    import analog_lab.config
+    import analog_lab.validator.spice
+    import remelec.config
+    import remelec.validator.spice
+
+    assert remelec.config is analog_lab.config
+    assert remelec.validator.spice is analog_lab.validator.spice
 
 
 def test_derive_matches_local_golden_netlist():
@@ -48,8 +58,8 @@ def test_derive_matches_local_golden_netlist():
 
 
 def test_plan_example_follows_from_netlist():
-    board = json.loads((EXPERIMENT / "practices" / "p1-ohm" / "start.breadboard.json").read_text())
-    cfg = config.load(EXPERIMENT / "config", EXPERIMENT / "practices")
+    board = json.loads((RESOURCES / "practices" / "p1-ohm" / "start.breadboard.json").read_text())
+    cfg = config.load(RESOURCES / "config", RESOURCES / "practices")
     inventory = cfg.inventories["station-001"]
     practice = cfg.practices["p1-ohm"]
     result = validate(
@@ -78,8 +88,8 @@ def test_config_loads_and_checks(cfg):
 
 def test_config_refuses_bad_inventory(tmp_path):
     import shutil
-    shutil.copytree(EXPERIMENT / "config", tmp_path / "config")
-    shutil.copytree(EXPERIMENT / "practices", tmp_path / "practices")
+    shutil.copytree(RESOURCES / "config", tmp_path / "config")
+    shutil.copytree(RESOURCES / "practices", tmp_path / "practices")
     inv = tmp_path / "config" / "stations" / "station-001" / "inventory.yaml"
     inv.write_text(inv.read_text().replace("component: R_1k", "component: R_47k"))
     with pytest.raises(config.ConfigError) as err:

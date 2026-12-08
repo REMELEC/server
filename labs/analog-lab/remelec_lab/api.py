@@ -9,15 +9,15 @@ from urllib.parse import urlsplit, urlunsplit
 
 import markdown
 from flask import Blueprint, current_app, jsonify, request, session
-from labdiscoverylib import weblab_user
 
-from remelec import PACKAGE_DIR, VERSION
-from remelec.derive import canonical_hash, derive
-from remelec.validator import validate
-from remelec.validator.report import Issue, build
-from remelec.validator.spice import SimulationFailed
+from analog_lab import PACKAGE_DIR, VERSION
+from analog_lab.derive import canonical_hash, derive
+from analog_lab.validator import validate
+from analog_lab.validator.report import Issue, build
+from analog_lab.validator.spice import SimulationFailed
 
 from .backends import StationError
+from .platform import current_user
 
 api = Blueprint("api", __name__)
 
@@ -40,10 +40,11 @@ def requires_active(func):
     (another origin, CORS). The API answers in JSON instead: 401 without a session, 410 when it has ended."""
     @wraps(func)
     def wrapper(*args, **kwargs):
-        if weblab_user.is_anonymous:
+        user = current_user()
+        if user.is_anonymous:
             return fail(401, "no_session", "No laboratory session")
-        if not weblab_user.active:
-            return fail(410, "session_ended", "The session has ended", back=weblab_user.back)
+        if not user.active:
+            return fail(410, "session_ended", "The session has ended", back=user.back)
         return func(*args, **kwargs)
     return wrapper
 
@@ -67,7 +68,7 @@ def changes(view):
 def with_state(view):
     @wraps(view)
     def wrapped(*a, **kw):
-        sid = weblab_user.session_id
+        sid = current_user().session_id
         state = ctx()["store"].get(sid)
         if state is None:
             return fail(409, "no_session", "The session has no state; reload the page")
@@ -122,11 +123,12 @@ def get_session(sid, state):
                "templates": [{"id": t["id"], "label": t["label"]} for t in g.data.get("templates", [])]}
               for g in ctx()["cfg"].guided(p)]
     return jsonify(success=True, mode=state["mode"], station_id=state.get("station_id"), lang=state["lang"],
+                   **({"station_simulated": True} if state.get("station_simulated") else {}),
                    practice={"id": d["id"], "title": d["title"], "instruments": d["instruments"], "limits": d.get("limits", {}),
                              "templates": guides[0]["templates"], "guides": guides,
                              "other_mode": _other_mode(p), "on_simulation_failure": d.get("on_simulation_failure", "refuse")},
                    palette=palette(state), header=HEADER_PINS, applied=state.get("applied"),
-                   report=state.get("report"), time_left=weblab_user.time_left, csrf=csrf_token(),
+                   report=state.get("report"), time_left=current_user().time_left, csrf=csrf_token(),
                    engine=engine_info(), poll_s=_poll_seconds(state))
 
 
@@ -207,7 +209,7 @@ def _other_mode(practice):
     if other is None or not other.listed:
         return None
     url = None
-    back = urlsplit(weblab_user.back or "")
+    back = urlsplit(current_user().back or "")
     if back.scheme in ("http", "https") and back.netloc:
         url = urlunsplit((back.scheme, back.netloc, back.path, back.query, f"lab-{other.data['lde_laboratory']}"))
     return {"laboratory": other.data["lde_laboratory"], "mode": other.mode, "title": other.data["title"], "url": url}
@@ -360,6 +362,8 @@ def _measure(sid, state, kind, fn):
         msg = {"es": "El simulador no ha podido resolver este circuito. Revisa las conexiones o cambia algún valor.",
                "en": "The simulator could not solve this circuit. Check the connections or change a value."}
         return fail(422, "simulation_failed", msg.get(request.args.get("lang"), msg["es"]))
+    if state.get("station_simulated"):
+        out["simulated"] = True
     ctx()["log"].action(sid, kind, state["mode"], result={k: v for k, v in out.items() if k not in ("ch1", "ch2")})
     return jsonify(success=True, **out)
 
@@ -431,7 +435,7 @@ def heartbeat(sid, state):
             backend(state).heartbeat(sid)
         except StationError as err:
             return fail(502, err.code, err.message)
-    return jsonify(success=True, time_left=weblab_user.time_left)
+    return jsonify(success=True, time_left=current_user().time_left)
 
 
 @api.get("/events")
@@ -456,5 +460,5 @@ def events(sid, state):
             station = (ctx()["adapter"].status(sid).get("status") or {}).get("state")
         except Exception:      # status is informative; never break the page for it
             station = "unknown"
-    return jsonify(success=True, events=store.events(sid), time_left=weblab_user.time_left, station=station,
+    return jsonify(success=True, events=store.events(sid), time_left=current_user().time_left, station=station,
                    applied=state.get("applied"))

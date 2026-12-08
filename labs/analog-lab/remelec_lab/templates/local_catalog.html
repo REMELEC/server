@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Analog Lab local</title></head>
+<body>
+  <h1>Analog Lab local</h1>
+  <p>Selecciona una práctica. La estación simulada no utiliza hardware físico.</p>
+  <form method="post" action="{{ url_for('local_start') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="practice">Práctica</label>
+    <select id="practice" name="practice" required>
+      {% for practice in practices %}
+      <option value="{{ practice.id }}">{{ practice.data.title.es }}{% if practice.mode == "real" %} — estación simulada{% endif %}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Abrir</button>
+  </form>
+  {% if active %}
+  <form method="post" action="{{ url_for('local_end') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">Terminar sesión</button>
+  </form>
+  {% endif %}
+</body>
+</html>

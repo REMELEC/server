@@ -246,7 +246,7 @@ async function loadGuide() {
 function header() {
   $("practice-title").textContent = localText(session.practice.title);
   const badge = $("mode-badge");
-  badge.textContent = t(session.mode === "sim" ? "mode_sim" : "mode_real");
+  badge.textContent = t(session.station_simulated ? "mode_station_simulated" : session.mode === "sim" ? "mode_sim" : "mode_real");
   badge.className = `badge ${session.mode}`;
   $("station").textContent = session.station_id || "";
   const other = $("other-mode"), o = session.practice.other_mode;
@@ -256,7 +256,7 @@ function header() {
     other.href = o.url;
     other.className = "other-mode btn";
   }
-  if (session.mode === "sim") banner(t("sim_banner"), "sim");
+  if (session.mode === "sim" || session.station_simulated) banner(t("sim_banner"), "sim");
 }
 
 function tick() {

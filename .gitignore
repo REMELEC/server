@@ -10,6 +10,7 @@ __pycache__/
 htmlcov/
 *.egg-info/
 build/exports/
+labs/analog-lab/build/
 
 # Local credentials and generated deployment configuration
 secrets/

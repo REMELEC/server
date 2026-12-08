@@ -26,8 +26,6 @@ import threading
 import time
 from collections import OrderedDict
 
-import paho.mqtt.client as mqtt
-
 VERSION = "0.2.0-sim"
 GROUND_BUS = 10            # WP2 W1: B10 tied to GND; no source on it
 LEASE_S = 180
@@ -423,6 +421,8 @@ def boot_counter(path):
 
 
 def main(argv=None):
+    import paho.mqtt.client as mqtt
+
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", default="mqtt-broker")
     ap.add_argument("--port", type=int, default=8884)

@@ -7,6 +7,7 @@ import pytest
 import redis
 
 EXPERIMENT = Path(__file__).resolve().parents[1]
+RESOURCES = EXPERIMENT / "remelec_lab" / "resources"
 
 _SERVER = fakeredis.FakeServer()
 
@@ -25,7 +26,7 @@ def fake_redis(monkeypatch):
 @pytest.fixture
 def cfg():
     from remelec import config
-    return config.load(EXPERIMENT / "config", EXPERIMENT / "practices")
+    return config.load(RESOURCES / "config", RESOURCES / "practices")
 
 
 @pytest.fixture
@@ -150,8 +151,9 @@ class Lab:
 
 @pytest.fixture
 def make_lab():
-    def make(adapter=None, mongo=None, **settings):
+    def make(adapter=None, mongo=None, platform_adapter=None, **settings):
         from remelec_lab import create_app
-        app = create_app(dict(SETTINGS, **settings), adapter=adapter, mongo_db=mongo)
+        app = create_app(dict(SETTINGS, **settings), adapter=adapter, mongo_db=mongo,
+                         platform_adapter=platform_adapter)
         return Lab(app, adapter)
     return make

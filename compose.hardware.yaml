@@ -98,7 +98,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     build:
       context: .
-      dockerfile: labs/remelec-analog/tools/station-sim.Dockerfile
+      dockerfile: labs/analog-lab/tools/station-sim.Dockerfile
     command: ["--host", "mqtt-broker", "--port", "8884", "--tls", "psk", "--station-id", "station-001",
               "--keys", "/run/secrets/station_keys", "--state", "/data/station-001.boot"]
     volumes:

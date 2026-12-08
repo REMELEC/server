@@ -4,9 +4,8 @@ import shutil
 from functools import wraps
 
 from flask import Blueprint, Response, current_app, jsonify, redirect, render_template, request, url_for
-from labdiscoverylib import requires_active
-
 from .adapter_client import AdapterError
+from .platform import requires_active_page
 
 views = Blueprint("views", __name__)
 
@@ -21,9 +20,10 @@ def root():
 
 
 @views.get("/experiment")
-@requires_active
+@requires_active_page
 def experiment():
-    return render_template("experiment.html", api_base=request.script_root + "/api/v1")
+    return render_template("experiment.html", api_base=request.script_root + "/api/v1",
+                           standalone=current_app.config["REMELEC_MODE"] == "standalone")
 
 
 @views.get("/health")

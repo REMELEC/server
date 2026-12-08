@@ -2,27 +2,28 @@
 
 One application for every practice and both modes (real station, simulator): the LDE laboratory names the practice
 (practice.yaml: lde_laboratory), and the practice its mode. Configuration, inventories and practices live with the
-experiment (labs/remelec-analog/), not in the platform.
+experiment (labs/analog-lab/), not in the platform.
 """
 import json
 import os
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
-from flask import Flask, request
-from labdiscoverylib import WebLab, weblab_user
+from flask import Flask, abort, request
+from labdiscoverylib import WebLab
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from remelec import config as remelec_config
+from analog_lab import config as remelec_config
 
 from . import assets
 from .adapter_client import AdapterClient, AdapterError
 from .backends import SimBackend, StationBackend
 from .log import LabLog
+from .platform import RemelecPlatformAdapter, StandalonePlatformAdapter
 from .state import SessionStore
 
 HERE = Path(__file__).resolve().parent
-EXPERIMENT_DIR = HERE.parent
+RESOURCE_DIR = HERE / "resources"
 
 
 def _env(name, default=None):
@@ -38,8 +39,8 @@ def default_settings():
         "WEBLAB_REDIS_BASE": _env("REMELEC_LAB_REDIS_BASE", "remelec_lab"),
         "WEBLAB_TIMEOUT": 90,
         "WEBLAB_POLL_INTERVAL": 5,
-        "REMELEC_CONFIG_DIR": _env("REMELEC_CONFIG_DIR", str(EXPERIMENT_DIR / "config")),
-        "REMELEC_PRACTICES_DIR": _env("REMELEC_PRACTICES_DIR", str(EXPERIMENT_DIR / "practices")),
+        "REMELEC_CONFIG_DIR": _env("REMELEC_CONFIG_DIR", str(RESOURCE_DIR / "config")),
+        "REMELEC_PRACTICES_DIR": _env("REMELEC_PRACTICES_DIR", str(RESOURCE_DIR / "practices")),
         "REMELEC_PUBLIC_URL": _env("REMELEC_LAB_PUBLIC_URL", "http://127.0.0.1:5002"),
         "REMELEC_ADAPTER_URL": _env("REMELEC_ADAPTER_URL", "http://remelec-adapter:8081"),
         "REMELEC_ADAPTER_TOKEN_FILE": _env("REMELEC_ADAPTER_TOKEN_FILE", "/run/secrets/adapter_token"),
@@ -52,18 +53,31 @@ def default_settings():
         "REMELEC_STAFF_PASSWORD": _env("REMELEC_STAFF_PASSWORD"),
         # the simulator mode runs in the student's browser (WebAssembly); false keeps it on the server
         "REMELEC_CLIENT_SIM": _env("REMELEC_CLIENT_SIM", "true").lower() == "true",
+        "REMELEC_MODE": _env("REMELEC_MODE", "remelec"),
+        "REMELEC_LOCAL_DB": _env("REMELEC_LOCAL_DB", str(Path.home() / ".local" / "share" / "analog-lab" / "lab.sqlite3")),
     }
 
 
-def create_app(settings=None, adapter=None, mongo_db=None, redis_client=None):
+def create_app(settings=None, adapter=None, mongo_db=None, redis_client=None, platform_adapter=None):
     build = assets.build_id(HERE / "static")
     app = Flask(__name__, static_url_path=f"/static/{build}")
     app.view_functions["static"] = assets.static_view(app.static_folder)
     app.config["REMELEC_BUILD"] = build
     conf = default_settings()
     conf.update(settings or {})
-    if not conf["SECRET_KEY"] or not conf["WEBLAB_PASSWORD"]:
+    mode = conf["REMELEC_MODE"]
+    if mode not in ("remelec", "standalone"):
+        raise RuntimeError("REMELEC_MODE must be 'remelec' or 'standalone'")
+    if not conf["SECRET_KEY"]:
+        raise RuntimeError("REMELEC_LAB_SECRET_KEY is required")
+    if mode == "remelec" and not conf["WEBLAB_PASSWORD"]:
         raise RuntimeError("REMELEC_LAB_SECRET_KEY and REMELEC_LAB_PASSWORD are required")
+    if mode == "standalone" and (adapter is not None or mongo_db is not None or redis_client is not None
+                                 or conf["REMELEC_HARDWARE_ENABLED"] or conf["REMELEC_MONGO_URI"]):
+        raise RuntimeError("Standalone mode does not accept external hardware, Redis, or MongoDB")
+    if mode == "standalone":
+        # The browser-only simulator does not persist its applied circuit on the server.
+        conf["REMELEC_CLIENT_SIM"] = False
     app.config.update(conf)
 
     public = urlsplit(conf["REMELEC_PUBLIC_URL"].rstrip("/"))
@@ -87,19 +101,30 @@ def create_app(settings=None, adapter=None, mongo_db=None, redis_client=None):
         from pymongo import MongoClient
         mongo_db = MongoClient(conf["REMELEC_MONGO_URI"]).get_default_database()
 
-    weblab = WebLab(app)
-    if redis_client is None:
-        from redis import Redis
-        redis_client = Redis.from_url(conf["WEBLAB_REDIS_URL"], decode_responses=True)
-    store = SessionStore(redis_client)
-    log = LabLog(mongo_db, conf["REMELEC_LOG_KEY"], conf["REMELEC_LOG_RESEARCH"])
+    if mode == "standalone":
+        from .local_station import LocalStationAdapter
+        from .local_store import LocalLog, LocalStore
+        store = LocalStore(conf["REMELEC_LOCAL_DB"])
+        log = LocalLog(store)
+        adapter = LocalStationAdapter(store, cfg)
+        weblab = None
+        platform = StandalonePlatformAdapter()
+    else:
+        weblab = WebLab(app)
+        if redis_client is None:
+            from redis import Redis
+            redis_client = Redis.from_url(conf["WEBLAB_REDIS_URL"], decode_responses=True)
+        store = SessionStore(redis_client)
+        log = LabLog(mongo_db, conf["REMELEC_LOG_KEY"], conf["REMELEC_LOG_RESEARCH"])
+        platform = RemelecPlatformAdapter()
     backends = {"sim": SimBackend(cfg.components)}
     if adapter is not None:
         backends["real"] = StationBackend(adapter)
+    if platform_adapter is not None:
+        platform = platform_adapter
     app.extensions["remelec"] = {"cfg": cfg, "store": store, "log": log, "adapter": adapter, "backends": backends,
-                                 "weblab": weblab}
+                                 "weblab": weblab, "platform": platform}
 
-    @weblab.initial_url
     def initial_url():
         from flask import url_for
         return url_for("views.experiment", _external=True)
@@ -121,12 +146,12 @@ def create_app(settings=None, adapter=None, mongo_db=None, redis_client=None):
 
     app.extensions["remelec"]["allocate"] = allocate if adapter is not None else None
 
-    @weblab.on_start
     def on_start(client_data, server_data):
-        sid = weblab_user.session_id
-        practice = cfg.practice_for_laboratory(weblab_user.experiment_name)
+        user = platform.current_user()
+        sid = user.session_id
+        practice = cfg.practice_for_laboratory(user.experiment_name)
         state = {"practice": practice.id if practice else None, "mode": practice.mode if practice else None,
-                 "lang": (weblab_user.locale or "es")[:2], "applied": None, "netlist": None, "plan": None,
+                 "lang": (user.locale or "es")[:2], "applied": None, "netlist": None, "plan": None,
                  "report": None, "event_cursor": 0, "station_id": None, "error": None}
         if practice is None:
             state["error"] = "unknown_practice"
@@ -136,13 +161,12 @@ def create_app(settings=None, adapter=None, mongo_db=None, redis_client=None):
             else:
                 allocate(sid, state)
         store.put(sid, state)
-        log.session_start(sid, weblab_user.username_unique, state["practice"], state["mode"], state["station_id"],
+        log.session_start(sid, user.username_unique, state["practice"], state["mode"], state["station_id"],
                           state.get("inventory_version"))
         return {"practice": state["practice"], "mode": state["mode"]}
 
-    @weblab.on_dispose
     def on_dispose():
-        sid = weblab_user.session_id
+        sid = platform.current_user().session_id
         state = store.get(sid) or {}
         how = "dispose"
         if state.get("mode") == "real" and state.get("station_id") and adapter is not None:
@@ -154,6 +178,19 @@ def create_app(settings=None, adapter=None, mongo_db=None, redis_client=None):
                 app.logger.error("Dispose of %s failed: %s", sid, err)
         log.session_end(sid, how)
         store.delete(sid)
+
+    if weblab is not None:
+        weblab.initial_url(initial_url)
+        weblab.on_start(on_start)
+        weblab.on_dispose(on_dispose)
+    elif isinstance(platform, StandalonePlatformAdapter):
+        platform.init_app(app)
+
+    if mode == "standalone":
+        @app.before_request
+        def restrict_local_host():
+            if urlsplit("//" + request.host).hostname not in ("localhost", "127.0.0.1", "::1"):
+                abort(403)
 
     @app.after_request
     def publish_callback(response):
@@ -183,7 +220,7 @@ def create_app(settings=None, adapter=None, mongo_db=None, redis_client=None):
         response.headers.setdefault("Referrer-Policy", "same-origin")
         return response
 
-    if adapter is not None and not app.config.get("TESTING"):
+    if mode == "remelec" and adapter is not None and not app.config.get("TESTING"):
         from . import reconcile
         reconcile.start(adapter, redis_client, conf["WEBLAB_REDIS_BASE"])
 

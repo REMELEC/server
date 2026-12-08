@@ -71,8 +71,8 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     build:
-      context: .
-      dockerfile: labs/remelec-analog/Dockerfile
+      context: ./labs/analog-lab
+      dockerfile: Dockerfile
     environment:
       REMELEC_LAB_SECRET_KEY: ${REMELEC_LAB_SECRET_KEY:?Set REMELEC_LAB_SECRET_KEY in .env}
       REMELEC_LAB_USERNAME: ${REMELEC_LAB_USERNAME:-remelec_lab}

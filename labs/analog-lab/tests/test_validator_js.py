@@ -13,7 +13,7 @@ import sys
 
 import pytest
 
-from conftest import EXPERIMENT
+from conftest import EXPERIMENT, RESOURCES
 from remelec import PACKAGE_DIR, VERSION, simulator
 from remelec.derive import derive
 from remelec.validator import validate
@@ -49,7 +49,7 @@ AFG = lambda f=1000, vpp=2, off=0.0, wf="sine": {"enabled": True, "waveform": wf
 
 
 def corpus(cfg):
-    templates = {p.parent.name: json.loads(p.read_text()) for p in sorted((EXPERIMENT / "practices").glob("*/start.breadboard.json"))}
+    templates = {p.parent.name: json.loads(p.read_text()) for p in sorted((RESOURCES / "practices").glob("*/start.breadboard.json"))}
     cases = list(templates.values())
     ohm = templates["p1-ohm"]
     for v, ma in ((1, 5), (5, 20), (12, 150), (12, 1)):            # power, limit, trip
@@ -139,7 +139,7 @@ def test_reports_match(cfg):
 
 def test_palette_and_limits_match(cfg):
     p3 = cfg.practices["p3-inverting-amp-sim"]
-    doc = json.loads((EXPERIMENT / "practices" / "p3-inverting-amp" / "start.breadboard.json").read_text())
+    doc = json.loads((RESOURCES / "practices" / "p3-inverting-amp" / "start.breadboard.json").read_text())
     doc["sources"]["afg"] = AFG(1000, 9)
     limits = {"afg_amplitude_max_vpp": 5}
     js = run_js(cfg, [{"bb": doc, "palette": ["R_1k"], "limits": limits}])["reports"][0]
@@ -148,7 +148,7 @@ def test_palette_and_limits_match(cfg):
 
 
 def test_readings_match(cfg):
-    temps = {p.parent.name: json.loads(p.read_text()) for p in sorted((EXPERIMENT / "practices").glob("*/start.breadboard.json"))}
+    temps = {p.parent.name: json.loads(p.read_text()) for p in sorted((RESOURCES / "practices").glob("*/start.breadboard.json"))}
     ohm, rc, amp = temps["p1-ohm"], temps["p2-rc-lowpass"], temps["p3-inverting-amp"]
     scope = {"sample_rate": 1000000, "samples": 2000, "trigger_channel": 1, "trigger_level_v": 0.0, "trigger_edge": "rising", "pretrigger": 0}
     measures = [{"kind": "voltage", "channel": 1, "bb": ohm}, {"kind": "current", "bb": ohm}, {"kind": "psu", "bb": ohm},

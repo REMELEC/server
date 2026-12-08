@@ -7,11 +7,9 @@ Servidor del laboratorio remoto REMELEC, empaquetado con Docker Compose. Se divi
 
 ## Transición a monorepo modular
 
-La Fase 1 prepara los límites de `core/`, `labs/`, `shared/`, `adapters/` y
-`deployment/` sin trasladar servicios ni cambiar el comportamiento existente.
-El experimento activo y su export de runtime continúan en
-[`labs/remelec-analog/`](labs/remelec-analog/); [`labs/analog-lab/`](labs/analog-lab/)
-es el destino de extracción y no contiene todavía la aplicación.
+La Fase 1 preparó los límites de `core/`, `labs/`, `shared/`, `adapters/` y
+`deployment/`. La extracción de Fase 2 traslada el laboratorio activo a
+[`labs/analog-lab/`](labs/analog-lab/) y conserva sus integraciones existentes.
 
 Los manifiestos iniciales viven bajo `labs/*/manifest/lab.json` y se validan
 contra [`shared/contracts/schemas/lab-manifest.schema.json`](shared/contracts/schemas/lab-manifest.schema.json).
@@ -24,9 +22,32 @@ Lab son scaffolds planificados, no implementaciones funcionales. Los Compose de
 la raíz siguen siendo la única configuración activa.
 
 Para instalar el runtime analógico actual y ejecutar las pruebas desde su
-directorio, usa `python -m pip install -e "labs/remelec-analog[test]"` y luego
-`python -m pytest tests/` desde `labs/remelec-analog/`. Las pruebas de contratos
+directorio, usa `python -m pip install -e "labs/analog-lab[test]"` y luego
+`python -m pytest tests/` desde `labs/analog-lab/`. Las pruebas de contratos
 se ejecutan aparte con `python -m pytest shared/contracts/tests/`.
+
+### Ejecución local de Analog Lab
+
+El modo standalone es para desarrollo local: no necesita LDE, Redis, MongoDB ni
+hardware. Tras instalar el proyecto anterior, instala `ngspice` para simular en
+el servidor y ejecuta:
+
+```sh
+export REMELEC_LAB_SECRET_KEY='<clave aleatoria privada y persistente>'
+analog-lab serve --mode standalone
+```
+
+Abre `http://127.0.0.1:5002/` y selecciona la práctica. Las sesiones, circuitos
+y actividad se guardan en `~/.local/share/analog-lab/lab.sqlite3`; `--database`
+permite elegir otro archivo. Mantén la misma clave para recuperar la sesión tras
+reiniciar. En standalone se usa la simulación del servidor para persistir el
+circuito aplicado. El catálogo también ofrece una estación simulada local que
+permite probar reservas, aplicación de circuitos y mediciones sin MQTT; sus
+mediciones están identificadas como simuladas. El servidor solo escucha en
+localhost y no proporciona autenticación multiusuario: no lo expongas a la red.
+El modo integrado sigue siendo el predeterminado de Compose; el standalone no
+controla hardware. La actividad local permanece en SQLite hasta que se elimine
+el archivo.
 
 Añadir otro experimento no requiere tocar el código de la plataforma. Basta con estos puntos de unión, todos de datos:
 
@@ -113,19 +134,19 @@ Cada exportación de `remelec-analog` produce:
 
 ## El experimento `remelec-analog`
 
-Todo lo propio de REMELEC está en `labs/remelec-analog/`:
+El código y los recursos del laboratorio están en `labs/analog-lab/`:
 
 | Carpeta | Contenido |
 | --- | --- |
-| `config/components.yaml` | Biblioteca de componentes (símbolo, terminales, modelo SPICE, límites) |
-| `config/stations/<id>/` | `station.yaml` (en servicio, huella del certificado, cámara) e `inventory.yaml` (qué componente hay en cada posición C10, bus de masa) |
-| `practices/<práctica>/` | `practice.yaml` (modo real), `practice.sim.yaml` (simulador), guías `guide.es.md` / `guide.en.md` y plantillas. `analog-lab/` es el laboratorio del catálogo; P1–P3 tienen `listed: false` y se ofrecen dentro de él (`guides`) |
-| `remelec/` | Núcleo sin Flask: derivación protoboard → netlist, validador (4 etapas, 37 códigos), mapeador a la estación, simulador ngspice, esquemas |
+| `remelec_lab/resources/config/components.yaml` | Biblioteca de componentes (símbolo, terminales, modelo SPICE, límites) |
+| `remelec_lab/resources/config/stations/<id>/` | `station.yaml` (en servicio, huella del certificado, cámara) e `inventory.yaml` (qué componente hay en cada posición C10, bus de masa) |
+| `remelec_lab/resources/practices/<práctica>/` | `practice.yaml` (modo real), `practice.sim.yaml` (simulador), guías `guide.es.md` / `guide.en.md` y plantillas. `analog-lab/` es el laboratorio del catálogo; P1–P3 tienen `listed: false` y se ofrecen dentro de él (`guides`) |
+| `src/analog_lab/` | Núcleo sin Flask: derivación protoboard → netlist, validador (4 etapas, 37 códigos), mapeador a la estación, simulador ngspice, esquemas; `remelec/` conserva los imports anteriores |
 | `remelec_lab/` | Aplicación web: API `/api/v1`, página de la práctica, página `/staff`, cliente del adaptador, exportación |
 | `tools/station_sim.py` | Estación simulada (protocolo v1) para probar el perfil de hardware sin placa |
 | `tests/` | `pytest` del núcleo, del validador, de la aplicación y de la paridad JS/Python de la derivación |
 
-Una práctica guiada nueva se añade con su carpeta en `practices/` (`listed: false`) y su id en `guides` de `analog-lab`, sin tocar código. Si cambian los laboratorios, vuelve a ejecutar `scripts/sync-labs.sh`.
+Una práctica guiada nueva se añade con su carpeta en `remelec_lab/resources/practices/` (`listed: false`) y su id en `guides` de `analog-lab`, sin tocar código. Si cambian los laboratorios, vuelve a ejecutar `scripts/sync-labs.sh`.
 
 La página `/lab/staff` (usuario `staff`, contraseña `REMELEC_STAFF_PASSWORD`) muestra:
 
@@ -136,7 +157,7 @@ La página `/lab/staff` (usuario `staff`, contraseña `REMELEC_STAFF_PASSWORD`) 
 Pruebas del experimento:
 
 ```sh
-cd labs/remelec-analog && pip install -r requirements.txt pytest fakeredis mongomock && python -m pytest tests
+cd labs/analog-lab && pip install -e '.[test]' && python -m pytest tests
 ```
 
 ## Simulación en el navegador (muchos alumnos)

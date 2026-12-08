@@ -14,6 +14,7 @@
     <span id="practice-title" class="title"></span>
     <span id="mode-badge" class="badge"></span>
     <a id="other-mode" class="other-mode" hidden></a>
+    {% if standalone %}<a href="{{ url_for('local_catalog') }}" data-i18n="local_catalog"></a>{% endif %}
     <span class="spacer"></span>
     <span id="station" class="muted"></span>
     <span id="timer" class="timer"></span>

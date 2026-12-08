@@ -13,8 +13,8 @@ import argparse
 import json
 from pathlib import Path
 
-from remelec import PACKAGE_DIR
-from remelec import config as remelec_config
+from analog_lab import PACKAGE_DIR
+from analog_lab import config as remelec_config
 
 HERE = Path(__file__).resolve().parent
 EXPERIMENT = "remelec-analog"
@@ -81,8 +81,8 @@ def main(argv=None):
     ap.add_argument("--sim-slots", type=int, default=60)
     ap.add_argument("--lab-url", default="http://remelec-lab:5000")
     ap.add_argument("--password-env", default="REMELEC_LAB_PASSWORD")
-    ap.add_argument("--config", default=str(HERE.parent / "config"))
-    ap.add_argument("--practices", default=str(HERE.parent / "practices"))
+    ap.add_argument("--config", default=str(HERE / "resources" / "config"))
+    ap.add_argument("--practices", default=str(HERE / "resources" / "practices"))
     a = ap.parse_args(argv)
     cfg = remelec_config.load(a.config, a.practices)
     out = Path(a.out)

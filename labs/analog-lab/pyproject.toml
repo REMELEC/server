@@ -18,6 +18,9 @@ dependencies = [
     "redis==5.2.1",
 ]
 
+[project.scripts]
+analog-lab = "remelec_lab.__main__:main"
+
 [project.optional-dependencies]
 test = [
     "pytest>=8.0",
@@ -26,5 +29,5 @@ test = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["src"]
-include = ["analog_lab*"]
+where = [".", "src"]
+include = ["analog_lab*", "remelec", "remelec.*", "remelec_lab", "remelec_lab.*"]

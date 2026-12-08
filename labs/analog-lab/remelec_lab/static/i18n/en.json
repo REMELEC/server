@@ -28,6 +28,8 @@
   "nodes": "Nodes",
   "nodes_count": "{n} nodes",
   "mode_real": "Real station",
+  "mode_station_simulated": "Simulated station · no hardware",
+  "local_catalog": "Change practice or end session",
   "mode_sim": "Simulator",
   "other_mode": "Also available: {lab}",
   "sim_banner": "Simulator: these values are computed, not measured.",
