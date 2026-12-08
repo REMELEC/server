@@ -15,4 +15,12 @@ Medirás la respuesta en frecuencia de un filtro RC con R = 1 kΩ y C = 100 nF.
 
 ## Para pensar
 
-- ¿Qué cambia con una onda cuadrada? Observa la carga y descarga del condensador.
+- Este circuito no tiene diodo: es un filtro paso bajo, no un rectificador.
+  Con una señal senoidal la salida también es senoidal, pero atenuada y
+  retrasada; un offset de entrada desplaza ambas señales.
+- Prueba una onda cuadrada de 1 kHz y observa cómo el condensador se carga y
+  descarga hacia cada nivel de entrada. La escala vertical de CH1 y CH2 debe
+  ser igual para comparar sus amplitudes.
+- En un rectificador con filtro, el diodo deja cargar el condensador cerca de
+  los picos y evita que se descargue hacia la fuente. Entre picos el
+  condensador alimenta la carga y su tensión cae.

@@ -15,4 +15,12 @@ You will measure the frequency response of an RC filter with R = 1 kΩ and C = 1
 
 ## Think
 
-- What changes with a square wave? Watch the capacitor charge and discharge.
+- This circuit has no diode: it is a low-pass filter, not a rectifier.
+  A sinusoidal input produces an attenuated, delayed sine wave; an input
+  offset shifts both signals.
+- Try a 1 kHz square wave and watch the capacitor charge and discharge toward
+  each input level. Use the same vertical scale for CH1 and CH2 to compare
+  their amplitudes.
+- In a rectifier with a filter, the diode lets the capacitor charge near the
+  peaks and prevents it from discharging back into the source. Between peaks
+  the capacitor supplies the load and its voltage falls.
